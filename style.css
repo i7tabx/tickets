@@ -146,3 +146,4 @@ body.shut{padding-bottom:0!important}body.shut :is(#sky,#app,#toast){display:non
 .gate h1{font-size:34px}.gate>p{color:var(--soft)}.gate form{display:grid;gap:8px}.gate form .fl{margin-top:4px}.gate .go{min-height:54px;font-size:18px;margin-top:10px}.gate .txt{justify-self:start;padding-inline:0}
 .eye{position:relative}.eye input{padding-inline-end:16px;padding-right:86px}.eye button{position:absolute;right:4px;top:2px;min-height:44px;border:0;background:none;color:var(--link);font-size:14px;padding:0 12px}
 .gate .say2{color:var(--red);min-height:1.65em}.gate .say2.good{color:var(--ok)}dialog h3{margin-top:18px}dialog a{color:var(--link);text-underline-offset:4px}
+.memo{display:inline-block;background:#241c10;color:var(--link);border-radius:8px;padding:0 9px;font-size:14px;font-weight:500;line-height:1.75}

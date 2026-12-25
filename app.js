@@ -272,7 +272,7 @@ const home = () => {
   const p = pending().length, un = owes(S.rows), F = un.filter(inOnly), old = F.filter(late), debt = sum(F, 'total'), tk = S.rows.filter(isTicket), list = tabs().map(t => { const u = owes(S.rows.filter(r => r.tab === t)); return { t, due: sum(u, 'total'), old: sum(u.filter(late), 'total') }; }).filter(x => x.due).sort((a, b) => b.due - a.due), max = Math.max(1, ...list.map(x => x.due));
   const dbl = doubles(), loose = S.clients.find(c => c.loose), lk = loose ? S.rows.filter(r => r.cid === loose.id).length : 0;
   const bk = S.backup && Math.floor((Date.now() - new Date(S.backup.at)) / 864e5);
-  const note = (bk >= 2 ? `<div class="miss"><span>النسخة الاحتياطية واگفة من ${count(bk, 'يوم', 'يومين', 'أيام', 'يوم')}</span><button data-a="backup">خذ نسخة هسه</button></div>` : '') + (lk ? `<div class="miss"><span>${tickets(lk)} بحساب ${esc(loose.tab)} وما محدد تابعة لمن</span><button data-tab="${esc(loose.tab)}" data-sub="${esc(loose.id)}">حددها</button></div>` : '') + dbl.map(a => `<div class="miss"><span><b><bdi>${esc(a[0].name)}</bdi></b> مسجلة ${count(a.length, 'مرة', 'مرتين', 'مرات', 'مرة')} عند ${esc([...new Set(a.map(r => r.tab))].join(' و'))}<br><span class="small mute ltr">${esc(a[0].no)}</span></span><button data-tab="${esc(a[0].tab)}" data-q="${esc(a[0].no)}" data-list="${a.every(r => r.paid) ? 'paid' : 'due'}">شوفها</button></div>`).join('');
+  const note = (bk >= 2 ? `<div class="miss"><span>النسخة الاحتياطية واگفة من ${count(bk, 'يوم', 'يومين', 'أيام', 'يوم')}</span><button data-a="backup">خذ نسخة هسه</button></div>` : '') + (lk ? `<div class="miss"><span>${tickets(lk)} بحساب ${esc(loose.tab)} وما محدد تابعة لمن</span><button data-tab="${esc(loose.tab)}" data-sub="${esc(loose.id)}">حددها</button></div>` : '') + dbl.map(a => `<div class="miss"><span><b><bdi>${esc(bare(a[0]))}</bdi></b> مسجلة ${count(a.length, 'مرة', 'مرتين', 'مرات', 'مرة')} عند ${esc([...new Set(a.map(r => r.tab))].join(' و'))}<br><span class="small mute ltr">${esc(a[0].no)}</span></span><button data-tab="${esc(a[0].tab)}" data-q="${esc(a[0].no)}" data-list="${a.every(r => r.paid) ? 'paid' : 'due'}">شوفها</button></div>`).join('');
   const chip = (k, l, m, c = '') => m ? `<button data-only="${esc(k)}" aria-pressed="${k === only}">${c === 'face' ? avTab(k) : c ? `<i style="background:${c}"></i>` : ''}${l} <small>${m}</small></button>` : '', L = ring();
   const words = only === '*' || only === 'late' ? 'الناس' : esc(only), more = un.length ? `${L.length < F.length && !find ? `<span class="wide">هنا أقدم ${L.length} من ${F.length}. </span>` : ''}${old.length ? (old.length === F.length ? `كلها عبرت الأسبوعين` : `${tickets(old.length)} عبرت الأسبوعين`) : 'ماكو شي عابر أسبوعين'}` : 'كل التذاكر مدفوعة.';
   return [`<div class="say"><h1>${un.length ? `<span class="l1"><span>${only === 'late' ? 'متأخر عند' : 'إلك عند'}</span> <button class="turn" data-a="mix" aria-label="اخلط التذاكر">${L[0] ? mini(L[0]) : ''}</button> <span>${words}</span></span><span class="title${debt >= 1e7 ? ' long' : ''}">${flap(debt)}</span>` : '<span class="title">كلهم دافعين</span>'}</h1><p class="lede">${more}</p><div class="cta">${p ? `<button class="go" data-go="inbox">سجّل ${p} جديدة</button>` : ''}${un.length ? `<button data-a="lay">${laid ? 'دوّرها' : 'افرشها'}</button>` : ''}</div><div class="picks">${chip('*', 'الكل', un.length)}${chip('late', 'متأخرة', un.filter(late).length, '#bd4e3e')}${tabs().map((t, i) => [t, un.filter(r => r.tab === t).length, i]).sort((a, b) => b[1] - a[1]).map(([t, m, i]) => chip(t, esc(t), m, 'face')).join('')}</div></div>`,
@@ -296,14 +296,18 @@ const GEM = '<svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><pa
 const stripes = no => { let x = 0, s = ''; for (const c of (key(no) || '2073410435') + '0732414') { const a = 1 + c % 3, b = 1 + (+c + 1) % 3; s += `M${x} 0h${a}v10h-${a}z`; x += a + b; } return `<svg class="tc-bars" viewBox="0 0 ${x - 1} 10" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="${s}"/></svg>`; };
 const ageText = r => { const d = r.date ? age(r.date) : -1; return r.paid ? ['دفع', 'ok'] : late(r) ? [weeks(d), 'late'] : d >= 7 ? ['أسبوع', ''] : [d > 0 ? count(d, 'يوم', 'يومين', 'أيام', 'يوم') : d ? 'ما دفع' : 'اليوم', '']; };
 const cover = r => {
-  const t = tierOf(r.total), fly = isTicket(r), to = goesTo(r), [old, how] = ageText(r), cls = fly ? r.cls || '' : '', [first, ...rest] = (r.name || '').split(' ');
+  const t = tierOf(r.total), fly = isTicket(r), to = goesTo(r), [old, how] = ageText(r), cls = fly ? r.cls || '' : '', [first, ...rest] = bare(r).split(' ');
   return `<span class="cv ${t.css}"><span class="tc-top"><b class="${fly ? '' : 'ar'}">${esc(fly ? to : r.route)}</b>${fly ? JET : ''}${cls ? `<span class="tc-cls">${t.css === 't4' ? GEM : ''}<i>CLASS </i>${esc(cls)}</span>` : ''}</span>${fly ? `<span class="tc-air">${esc(AIRPORT[to] || CITY[to] || 'AIRPORT')}<i> • ${esc(to)}</i></span>` : ''}<span class="tc-tags"><u class="tier">${t.name}</u><u class="${how}">${old}</u></span><span class="tc-who"><bdi>${esc(first || 'بدون اسم')}${rest.length ? `<i> ${esc(rest.join(' '))}</i>` : ''}</bdi><bdi>${esc(who4(r))}</bdi></span><span class="tc-price"><strong>${n(r.total)}</strong><em>د.ع</em></span>${stripes(r.no)}<span class="tc-cap">${esc(classLabel(cls) || r.no || '')}</span></span>`;
 };
 const mini = r => `<span class="mini ${tierOf(r.total).css}"><b>${esc(isTicket(r) ? goesTo(r) : r.route.split(' ')[0])}</b></span>`;
 // ---------- tickets in orbit: every unpaid ticket is a 3D card round the number ----------
 const plain = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
 const rid = r => r.tab + '|' + r.row;
-const who4 = r => { const c = client(r.cid); return c && !c.loose && c.name !== r.tab ? c.name : r.tab; };
+/** The owner's own tickets have a tab of their own. The person behind each one is its note, and notes sit after the name in the sheet. */
+const OWN = 'تذاكري', SEP = ' - ملاحظة: ';
+const bare = r => (r.name || '').split(SEP)[0] || 'بدون اسم', memo = r => (r.name || '').split(SEP).slice(1).join(SEP).trim();
+const people = () => [...new Set(S.rows.filter(r => r.tab === OWN).map(memo).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
+const who4 = r => { if (r.tab === OWN) return memo(r) || OWN; const c = client(r.cid); return c && !c.loose && c.name !== r.tab ? c.name : r.tab; };
 
 let only = '*', find = '', peek = null, laid = false;
 const justPaid = [];
@@ -329,14 +333,14 @@ const Orbit = (() => {
     path = P; if (calm) still();
   };
   const at = u => { const d = ((u % 1) + 1) % 1 * path[720][2]; let a = 0, b = 720; while (b - a > 1) { const m = (a + b) >> 1; path[m][2] < d ? a = m : b = m; } const k = (d - path[a][2]) / (path[b][2] - path[a][2] || 1); return [lerp(path[a][0], path[b][0], k), lerp(path[a][1], path[b][1], k)]; };
-  const inner = r => `<i class="glow"></i><div class="b3d"><i class="f back"></i><i class="f leaf"></i><div class="f page"><small>${esc(who4(r))}</small><b><bdi>${esc(r.name || 'بدون اسم')}</bdi></b><span>${isTicket(r) ? path2(r) : esc(r.route)}</span><strong>${n(r.total)}</strong><small class="ltr">${esc(r.date)}</small>${r.cls ? `<small class="ltr">${esc(classLabel(r.cls))}</small>` : ''}${r.no ? `<small class="ltr">${esc(r.no)}</small>` : ''}</div><div class="f front">${cover(r)}<span class="inside"><em class="${r.paid ? 'ok' : late(r) ? 'no' : ''}">${r.paid ? 'مدفوعة' : late(r) ? 'متأخرة' : 'ما دفع'}</em></span></div></div>`;
+  const inner = r => `<i class="glow"></i><div class="b3d"><i class="f back"></i><i class="f leaf"></i><div class="f page"><small>${esc(who4(r))}</small><b><bdi>${esc(bare(r))}</bdi></b><span>${isTicket(r) ? path2(r) : esc(r.route)}</span><strong>${n(r.total)}</strong><small class="ltr">${esc(r.date)}</small>${r.cls ? `<small class="ltr">${esc(classLabel(r.cls))}</small>` : ''}${r.no ? `<small class="ltr">${esc(r.no)}</small>` : ''}</div><div class="f front">${cover(r)}<span class="inside"><em class="${r.paid ? 'ok' : late(r) ? 'no' : ''}">${r.paid ? 'مدفوعة' : late(r) ? 'متأخرة' : 'ما دفع'}</em></span></div></div>`;
   const path2 = r => `<span class="ltr">${esc((r.route || '').toUpperCase()).trim().split(/\s+/).join(' → ')}</span>`;
   const make = (r, i, delay) => {
     const el = document.createElement('div'), id = rid(r); el.className = 'book'; el.tabIndex = 0; el.setAttribute('role', 'button'); el.dataset.book = id; box.append(el);
     const h = Math.sin((r.row + r.tab.length * 7) * 91.7) * .5 + .5, b = { id, el, r, html: '', k: i, n: 1, on: true, seed: h, tilt: tilts[i % 12], born: now + delay, p: { x: W / 2, y: (T + B) / 2, z: 0, rx: 0, ry: 0, rz: tilts[i % 12] * 2, s: .15, o: 0, open: 0 }, v: Object.fromEntries(KEYS.map(k => [k, 0])) };
     books.set(id, b); return b;
   };
-  const dress = b => { const h = inner(b.r); if (h !== b.html) { b.el.innerHTML = b.html = h; b.el.setAttribute('aria-label', `${b.r.name}، ${who4(b.r)}، ${n(b.r.total)}، ${tierOf(b.r.total).name}`); } b.el.classList.toggle('late', late(b.r)); };
+  const dress = b => { const h = inner(b.r); if (h !== b.html) { b.el.innerHTML = b.html = h; b.el.setAttribute('aria-label', `${bare(b.r)}، ${who4(b.r)}، ${n(b.r.total)}، ${tierOf(b.r.total).name}`); } b.el.classList.toggle('late', late(b.r)); };
   const sync = active => {
     on = active; box ||= $('#orbit'); $('#desk').hidden = box.hidden = !on; if (!on) { shut(true); hover = null; tipOff(); return; }
     layout(); const list = ring(), L = list.length, a = peek && S.rows.find(r => rid(r) === peek); if (peek && !a) shut(true);
@@ -396,7 +400,7 @@ const Orbit = (() => {
   const paper = () => {
     const paid = S.rows.filter(r => r.paid).length, c = $('#paidpill b'); if (c.textContent !== String(paid)) c.textContent = paid; 
     const r = peek && S.rows.find(x => rid(x) === peek), e = $('#peek'); document.body.classList.toggle('focus', !!r); e.hidden = !r; if (!r) { wrote = ''; return; }
-    const d = r.date ? age(r.date) : 0, h = `<p class="mute">${esc(who4(r))} · <span class="ltr">${esc(r.date)}</span></p><h2><bdi>${esc(r.name || 'بدون اسم')}</bdi></h2><p>${isTicket(r) ? (r.route || '').toUpperCase().split(/\s+/).map(c => esc(CITY[c] || c)).join(' ← ') : esc(r.route)}</p><dl><div><dt>المبلغ</dt><dd>${n(r.total)}</dd></div><div><dt>${r.paid ? 'الحالة' : 'صارلها'}</dt><dd class="${r.paid ? 'good' : late(r) ? 'bad' : ''}">${r.paid ? 'مدفوعة' : count(d, 'يوم', 'يومين', 'أيام', 'يوم').replace(/^0 يوم|^0 أيام/, 'اليوم')}</dd></div>${r.no ? `<div><dt>رقم التذكرة</dt><dd class="ltr no">${esc(r.no)}</dd></div>` : ''}</dl><div class="acts"><button class="${r.paid ? '' : 'go'}" data-a="paybook">${r.paid ? 'رجّعها ما دفع' : 'دفع هاي التذكرة'}</button><button data-a="morebook">انقلها أو اكتب ملاحظة</button></div>`;
+    const d = r.date ? age(r.date) : 0, h = `<p class="mute">${r.tab === OWN && memo(r) ? OWN + ' · ' : ''}${esc(who4(r))} · <span class="ltr">${esc(r.date)}</span></p><h2><bdi>${esc(bare(r))}</bdi></h2>${r.tab !== OWN && memo(r) ? `<p><span class="memo">${esc(memo(r))}</span></p>` : ''}<p>${isTicket(r) ? (r.route || '').toUpperCase().split(/\s+/).map(c => esc(CITY[c] || c)).join(' ← ') : esc(r.route)}</p><dl><div><dt>المبلغ</dt><dd>${n(r.total)}</dd></div><div><dt>${r.paid ? 'الحالة' : 'صارلها'}</dt><dd class="${r.paid ? 'good' : late(r) ? 'bad' : ''}">${r.paid ? 'مدفوعة' : count(d, 'يوم', 'يومين', 'أيام', 'يوم').replace(/^0 يوم|^0 أيام/, 'اليوم')}</dd></div>${r.no ? `<div><dt>رقم التذكرة</dt><dd class="ltr no">${esc(r.no)}</dd></div>` : ''}</dl><div class="acts"><button class="${r.paid ? '' : 'go'}" data-a="paybook">${r.paid ? 'رجّعها ما دفع' : 'دفع هاي التذكرة'}</button><button data-a="morebook">انقلها أو اكتب ملاحظة</button></div>`;
     if (h !== wrote) { e.querySelector('.in').innerHTML = wrote = h; e.classList.remove('play'); void e.offsetWidth; e.classList.add('play'); }
   };
   const openBook = r => { if (scrollY > 40) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); peek = rid(r); focusAt = now; hover = null; tipOff(); $('#hits').hidden = $('#shelf').hidden = true; if (find) { find = $('#find').value = ''; animate = false; draw(); } else sync(true); };
@@ -411,7 +415,7 @@ const Orbit = (() => {
   const tip = $('#tip'), tipOff = () => { tip.hidden = true; };
   const relist = () => {
     const Q = find.trim(), L = hits().slice(0, 6), e = $('#hits'); e.hidden = !Q; if (!Q) return; const mark = s => { const i = plain(s).indexOf(plain(Q)); return i < 0 || plain(s).length !== s.length ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + Q.length)) + '</mark>' + esc(s.slice(i + Q.length)); };
-    e.innerHTML = L.map((r, i) => `<button data-hit="${esc(rid(r))}" ${i ? '' : 'class="sel"'}>${mini(r)}<span><b><bdi>${mark(r.name || 'بدون اسم')}</bdi></b><small>${mark(who4(r))}${r.no ? ` · <span class="ltr">${mark(r.no)}</span>` : ''}</small></span><strong class="${r.paid ? 'good' : 'bad'}">${n(r.total)}</strong></button>`).join('') || `<p>ماكو تذكرة تطابق «${esc(Q)}»</p>`;
+    e.innerHTML = L.map((r, i) => `<button data-hit="${esc(rid(r))}" ${i ? '' : 'class="sel"'}>${mini(r)}<span><b><bdi>${mark(bare(r))}</bdi></b><small>${mark(who4(r))}${r.no ? ` · <span class="ltr">${mark(r.no)}</span>` : ''}</small></span><strong class="${r.paid ? 'good' : 'bad'}">${n(r.total)}</strong></button>`).join('') || `<p>ماكو تذكرة تطابق «${esc(Q)}»</p>`;
   };
   const shelfList = () => { const P = S.rows.filter(r => r.paid).sort((a, b) => (justPaid.includes(rid(b)) - justPaid.includes(rid(a))) || b.date.localeCompare(a.date)).slice(0, 12); $('#shelf').innerHTML = P.length ? `<p>آخر اللي دفعوا</p><div>${P.map(r => `<button data-hit="${esc(rid(r))}" aria-label="${esc(r.name)}">${mini(r)}<small><bdi>${esc((r.name || '').split(' ')[0])}</bdi></small><b>${n(r.total)}</b></button>`).join('')}</div>` : '<p>ماكو أحد دافع بعد.</p>'; };
   const start = () => {
@@ -428,7 +432,7 @@ const Orbit = (() => {
       if (held?.id === e.pointerId) { const dx = e.clientX - held.lx, dy = e.clientY - held.ly; held.lx = e.clientX; held.ly = e.clientY; held.vx = lerp(held.vx, dx, .45); held.vy = lerp(held.vy, dy, .45); held.far = Math.max(held.far, Math.hypot(e.clientX - held.sx, e.clientY - held.sy)); held.x = e.clientX - o.left + held.ox; held.y = e.clientY - o.top + held.oy; return; }
       if (spin?.id === e.pointerId) { const dx = e.clientX - spin.x, dy = e.clientY - spin.y; spin.x = e.clientX; spin.y = e.clientY; const s = (px - W / 2 || 1), k = e.pointerType === 'mouse' ? ((spin.y - o.top > (T + B) / 2 ? -dx : dx) + (s > 0 ? dy : -dy)) : -dx; phaseV = lerp(phaseV, k * .0016, .5); return; }
       if (e.pointerType !== 'mouse') return; const el = e.target.closest?.('.book'), b = el && !peek ? books.get(el.dataset.book) : null; hover = b || null; tip.hidden = !b;
-      if (b) { tip.innerHTML = `<bdi>${esc(b.r.name)}</bdi> · ${esc(who4(b.r))}`; tip.style.transform = `translate(${clamp(e.clientX, 110, innerWidth - 110)}px,${e.clientY + 26}px) translateX(-50%)`; }
+      if (b) { tip.innerHTML = `<bdi>${esc(bare(b.r))}</bdi> · ${esc(who4(b.r))}`; tip.style.transform = `translate(${clamp(e.clientX, 110, innerWidth - 110)}px,${e.clientY + 26}px) translateX(-50%)`; }
     }, { passive: true });
     const up = e => {
       if (spin?.id === e.pointerId) spin = null; if (held?.id !== e.pointerId) return; const h = held; held = null;
@@ -457,7 +461,7 @@ ${dup.length ? `<p class="warn">مسجلة أصلاً عند <b>${esc(cname(dup[
 <div class="stackv"><div class="queue side"><h3>بالانتظار</h3>${G.map(x => `<button data-in="${esc(x.k)}" ${x.k === g.k ? 'aria-current="true"' : ''}><b><bdi>${esc(x.t[0].name || 'بدون اسم')}</bdi></b>${x.t.length > 1 ? ` <span class="small">+${x.t.length - 1}</span>` : ''}<br><span class="small mute">${path(x.t[0].route)} · <span class="when">${x.t[0].date.slice(5)}</span></span></button>`).join('')}</div>${extra}</div></div>`, 'low pull'];
 };
 
-const tkRow = r => `<div class="tk"><button class="nm" data-row="${esc(r.tab)}|${r.row}"><b><bdi>${esc(r.name || 'بدون اسم')}</bdi></b><br><span class="small mute">${isTicket(r) ? path(r.route) : esc(r.route)} · <span class="when">${esc(r.date.slice(5))}</span>${late(r) ? ` · <span class="bad when">صارلها ${weeks(age(r.date))}</span>` : ''}</span></button><b>${n(r.total)}</b><button class="pay ${r.paid ? 'p' : 'u'}" data-pay="${esc(r.tab)}|${r.row}">${r.paid ? 'دفع' : 'ما دفع'}</button></div>`;
+const tkRow = r => `<div class="tk"><button class="nm" data-row="${esc(r.tab)}|${r.row}"><b><bdi>${esc(bare(r))}</bdi></b>${memo(r) ? ` <span class="memo">${esc(memo(r))}</span>` : ''}<br><span class="small mute">${isTicket(r) ? path(r.route) : esc(r.route)} · <span class="when">${esc(r.date.slice(5))}</span>${late(r) ? ` · <span class="bad when">صارلها ${weeks(age(r.date))}</span>` : ''}</span></button><b>${n(r.total)}</b><button class="pay ${r.paid ? 'p' : 'u'}" data-pay="${esc(r.tab)}|${r.row}">${r.paid ? 'دفع' : 'ما دفع'}</button></div>`;
 
 const review = () => {
   const d = day ||= S.today, rows = S.rows.filter(r => r.date === d), done = S.reviewed.includes(d), k = pending().length;
@@ -470,15 +474,17 @@ ${rows.length ? '<p class="small mute" style="margin-top:12px">إذا وحدة �
 
 // ---------- the client page: every ticket is a tile ----------
 let tab = null, sub = '*', list = 'due', week = 'all';
-const mine = () => S.rows.filter(r => r.tab === tab && (sub === '*' || r.cid === sub) && (week === 'all' || (r.date && weekStart(r.date) === (week === 'this' ? weekStart(S.today) : shift(weekStart(S.today), -7)))));
+const subName = () => sub === '*' ? tab : tab === OWN ? sub.slice(2) : cname(sub);
+const mine = () => S.rows.filter(r => r.tab === tab && (sub === '*' || (tab === OWN ? memo(r) === sub.slice(2) : r.cid === sub)) && (week === 'all' || (r.date && weekStart(r.date) === (week === 'this' ? weekStart(S.today) : shift(weekStart(S.today), -7)))));
 const seats = rows => {
   const a = [...rows].sort((a, b) => a.date.localeCompare(b.date) || a.row - b.row);
-  return a.map((r, i) => `<button class="seat ${r.paid ? 'p' : late(r) ? 'u late' : 'u'}" style="--i:${Math.min(i, 40)}" data-row="${esc(r.tab)}|${r.row}" aria-label="${esc(r.name)}، ${n(r.total)}، ${r.paid ? 'دفع' : 'ما دفع'}">${Math.round(r.total / 1000)}</button>`).join('');
+  return a.map((r, i) => `<button class="seat ${r.paid ? 'p' : late(r) ? 'u late' : 'u'}" style="--i:${Math.min(i, 40)}" data-row="${esc(r.tab)}|${r.row}" aria-label="${esc(bare(r))}، ${n(r.total)}، ${r.paid ? 'دفع' : 'ما دفع'}">${Math.round(r.total / 1000)}</button>`).join('');
 };
 const clients = () => {
   if (!tabs().includes(tab)) { tab = tabs()[0]; sub = '*'; }
-  const subs = S.clients.filter(c => c.tab === tab && (c.sub || c.loose)), M = mine(), un = owes(M), paid = M.filter(r => r.paid), old = un.filter(late), Q = q.trim().toLowerCase(), L = (list === 'due' ? un : paid).filter(r => !Q || (r.name + ' ' + r.no + ' ' + r.route).toLowerCase().includes(Q) || (key(Q) && key(r.no) === key(Q))).sort((a, b) => list === 'due' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
-  return [`<div class="who">${tabs().map(t => `<button data-tab="${esc(t)}" aria-pressed="${t === tab}">${avTab(t)}${esc(t)}</button>`).join('')}</div><h1>${esc(sub === '*' ? tab : cname(sub))}</h1>`,
+  if (tab === OWN && sub !== '*' && !people().includes(sub.slice(2))) sub = '*';
+  const subs = tab === OWN ? people().map(p => ({ id: 'm:' + p, name: p })) : S.clients.filter(c => c.tab === tab && (c.sub || c.loose)), M = mine(), un = owes(M), paid = M.filter(r => r.paid), old = un.filter(late), Q = q.trim().toLowerCase(), L = (list === 'due' ? un : paid).filter(r => !Q || (r.name + ' ' + r.no + ' ' + r.route).toLowerCase().includes(Q) || (key(Q) && key(r.no) === key(Q))).sort((a, b) => list === 'due' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+  return [`<div class="who">${tabs().map(t => `<button data-tab="${esc(t)}" aria-pressed="${t === tab}">${avTab(t)}${esc(t)}</button>`).join('')}</div><h1>${esc(subName())}</h1>`,
   `${subs.length ? `<div class="chips">${[['*', 'الكل'], ...subs.map(c => [c.id, c.loose ? 'غير محدد' : c.name])].map(([k, l]) => `<button data-sub="${esc(k)}" aria-pressed="${k === sub}">${esc(l)}</button>`).join('')}</div>` : ''}
 <div class="chips">${[['all', 'كل الأسابيع'], ['this', 'هذا الأسبوع'], ['last', 'الأسبوع الفات']].map(([k, l]) => `<button data-week="${k}" aria-pressed="${k === week}">${l}</button>`).join('')}</div>
 ${old.length ? `<div class="alarm"><span class="dot"></span><span><b>${tickets(old.length)} عبرت الأسبوعين</b><br><span class="small">مجموعها ${n(sum(old, 'total'))}</span></span><button data-pdf="late">نزّلها PDF</button></div>` : ''}
@@ -486,7 +492,7 @@ ${old.length ? `<div class="alarm"><span class="dot"></span><span><b>${tickets(o
 <p class="key small mute mid"><span><i class="red"></i>ما دفع</span><span><i class="red blink"></i>عبر أسبوعين</span><span><i class="ok"></i>دفع</span></p>
 <div class="split"><button data-list="due" aria-pressed="${list === 'due'}" class="d"><span>ما دفعوا</span><b>${n(sum(un, 'total'))}</b><small>${un.length ? tickets(un.length) : 'ماكو'}</small></button><button data-list="paid" aria-pressed="${list === 'paid'}" class="p"><span>دفعوا</span><b>${n(sum(paid, 'total'))}</b><small>${paid.length ? tickets(paid.length) : 'ماكو'}</small></button></div>
 <div class="acts" style="margin-block:14px 6px"><button class="go" data-pdf="${list}" ${(list === 'due' ? un : paid).length ? '' : 'disabled'}>${list === 'due' ? 'نزّل PDF ما دفعوا' : 'نزّل PDF دفعوا'}</button>${list === 'due' && un.length ? '<button data-a="allpaid">دفعوا كلهم</button>' : ''}<button data-a="amount">أضف غرامة أو دين</button></div>
-<input id="q" type="search" aria-label="بحث" placeholder="ابحث باسم المسافر أو رقم التذكرة" value="${esc(q)}" style="margin-block:6px 4px">${L.map(tkRow).join('') || `<p class="mute" style="padding-block:14px">${list === 'due' ? 'ماكو أحد ما دافع.' : 'ماكو أحد دافع بعد.'}</p>`}`, 'low'];
+<input id="q" type="search" aria-label="بحث" placeholder="${tab === OWN ? 'ابحث باسم المسافر أو الشخص أو رقم التذكرة' : 'ابحث باسم المسافر أو رقم التذكرة'}" value="${esc(q)}" style="margin-block:6px 4px">${L.map(tkRow).join('') || `<p class="mute" style="padding-block:14px">${list === 'due' ? 'ماكو أحد ما دافع.' : 'ماكو أحد دافع بعد.'}</p>`}`, 'low'];
 };
 
 // ---------- radar: the older the debt, the closer it gets ----------
@@ -495,7 +501,7 @@ const radar = () => {
   const L = lateBy(), all = L.flatMap(x => x.rows), soon = S.rows.filter(r => !r.paid && r.date && age(r.date) >= 7 && age(r.date) < LATE);
   return [`<div class="top" style="align-items:center"><div><h1>المتأخرين</h1><p>${all.length ? 'عبروا أسبوعين وما دافعين' : 'ماكو أحد عابر أسبوعين'}</p></div>${all.length ? flap(all.length) : ''}</div>`,
   `<div class="cols"><div class="scope"><canvas id="radar" role="img" aria-label="رادار التذاكر المتأخرة"></canvas><p class="key small mute mid"><span><i class="red"></i>عبرت أسبوعين</span><span><i></i>عبرت أسبوع: ${soon.length}</span></p></div>
-<div>${L.map(x => `<div class="gh">${avTab(x.t)}<h3>${esc(x.t)}</h3><span>${tickets(x.rows.length)} · <b>${n(sum(x.rows, 'total'))}</b></span></div><div class="acts" style="margin-block:12px 4px"><button class="go" data-pdf="late" data-of="${esc(x.t)}">نزّل PDF</button><button data-copy="${esc(x.t)}">انسخ رسالة</button><button data-tab="${esc(x.t)}">افتح تذاكره</button></div>${x.rows.slice(0, 5).map(tkRow).join('')}${x.rows.length > 5 ? `<p class="small mute" style="padding-top:8px">و${tickets(x.rows.length - 5)} غيرها، كلها بالـPDF.</p>` : ''}`).join('') || '<p class="okbox">الرادار نظيف، ماكو أحد متأخر.</p>'}</div></div>`, 'low'];
+<div>${L.map(x => `<div class="gh">${avTab(x.t)}<h3>${esc(x.t)}</h3><span>${tickets(x.rows.length)} · <b>${n(sum(x.rows, 'total'))}</b></span></div><div class="acts" style="margin-block:12px 4px"><button class="go" data-pdf="late" data-of="${esc(x.t)}">نزّل PDF</button>${x.t === OWN ? '' : `<button data-copy="${esc(x.t)}">انسخ رسالة</button>`}<button data-tab="${esc(x.t)}">${x.t === OWN ? 'افتحها' : 'افتح تذاكره'}</button></div>${x.rows.slice(0, 5).map(tkRow).join('')}${x.rows.length > 5 ? `<p class="small mute" style="padding-top:8px">و${tickets(x.rows.length - 5)} غيرها، كلها بالـPDF.</p>` : ''}`).join('') || '<p class="okbox">الرادار نظيف، ماكو أحد متأخر.</p>'}</div></div>`, 'low'];
 };
 let blips = [];
 const scope = () => {
@@ -527,8 +533,8 @@ const statement = () => {
   return [`<h1>${h}</h1><p>${stmt.period ? `من <span class="ltr">${esc(stmt.period[0])}</span> إلى <span class="ltr">${esc(stmt.period[1])}</span>` : 'كشف الشركة'}${items.length ? ' · ' + tickets(items.length) : ''}${old ? ` · ${old} أقدم من الشيت وما انحسبت` : ''}</p>`,
   `<dl class="figs f4">${fig('مطابقة', ok, 'good')}${fig('عمولة ما انخصمت', n(no.reduce((a, x) => a + x[1], 0)), no.length ? 'bad' : '')}${fig('رصيد الكشف', `<span class="ltr">${n(stmt.balance)}</span>`)}${fig('المطلوب منك كلياً', n(S.terms.capital + stmt.balance))}</dl>
 <div class="cols"><div>${miss.length ? `<h2>بالكشف وما مسجلة</h2>${miss.map(i => `<div class="miss"><span><b><bdi>${esc(i.name)}</bdi></b> <span class="small mute">${esc(i.date.slice(5))}</span><br><span class="small mute ltr">${esc(i.no)}</span></span><span>${n(i.amount)}</span>${wait.has(key(i.no)) ? '<span class="small mute">بانتظار التسجيل</span>' : `<button data-miss="${key(i.no)}">أضفها</button>`}</div>`).join('')}` : items.length ? '<p class="okbox">ماكو تذاكر ناقصة.</p>' : '<p class="mute">أول تاريخ بالشيت بعد نهاية الكشف، فماكو شي ينقارن.</p>'}
-${no.length ? `<h2 style="margin-top:28px">الشركة ما خصمت عمولتها</h2>${no.map(([r, g]) => `<div class="miss"><span><b><bdi>${esc(r.name)}</bdi></b> · ${esc(cname(r.cid))}<br><span class="small mute ltr">${esc(r.no)}</span></span><span class="bad">تطلبهم ${n(g)}</span></div>`).join('')}` : ''}
-${dif.length ? `<h2 style="margin-top:28px">فرق بالمبلغ</h2>${dif.map(([r, i, g]) => `<div class="miss"><span><b><bdi>${esc(r.name)}</bdi></b> · ${esc(cname(r.cid))}<br><span class="small mute">بالشيت ${n(r.total)}، بالكشف ${n(i.amount)}</span></span><span class="ltr">${n(g)}</span></div>`).join('')}` : ''}</div>${up}</div>`, 'low'];
+${no.length ? `<h2 style="margin-top:28px">الشركة ما خصمت عمولتها</h2>${no.map(([r, g]) => `<div class="miss"><span><b><bdi>${esc(bare(r))}</bdi></b> · ${esc(cname(r.cid))}<br><span class="small mute ltr">${esc(r.no)}</span></span><span class="bad">تطلبهم ${n(g)}</span></div>`).join('')}` : ''}
+${dif.length ? `<h2 style="margin-top:28px">فرق بالمبلغ</h2>${dif.map(([r, i, g]) => `<div class="miss"><span><b><bdi>${esc(bare(r))}</bdi></b> · ${esc(cname(r.cid))}<br><span class="small mute">بالشيت ${n(r.total)}، بالكشف ${n(i.amount)}</span></span><span class="ltr">${n(g)}</span></div>`).join('')}` : ''}</div>${up}</div>`, 'low'];
 };
 
 const setup = () => ['<h1>اربط الشيت</h1>', `<div class="stackv" style="max-width:560px"><p>شارك الشيت كمحرّر ويا <b class="ltr">${esc(S.email)}</b>، وبعدها الصق رابطه هنا.</p><label class="fl">رابط الشيت<input id="link" dir="ltr" placeholder="docs.google.com/spreadsheets/d/..."></label><button class="go" data-a="link">اربط</button></div>`, 'low'];
@@ -614,9 +620,9 @@ document.addEventListener('keydown', e => {
 // ---------- PDF of a list ----------
 /** The pages are drawn on canvas, so the browser shapes the Arabic, then wrapped in a PDF. */
 const sheetPdf = async (title, who, rows, showAge) => {
-  await document.fonts.ready; const W = 1240, H = 1754, X = 80, PER = 27, pages = [], total = sum(rows, 'total'), withSub = rows.some(r => r.sub && r.sub !== who);
-  const heads = ['#', 'المسافر', ...(withSub ? ['تابعة لـ'] : []), 'رقم التذكرة', 'المسار', 'التاريخ', ...(showAge ? ['صارلها'] : []), 'المبلغ'];
-  const line = (r, k) => [k + 1, r.name.split(' - ملاحظة: ')[0], ...(withSub ? [r.sub || '—'] : []), r.no || r.route, r.no ? r.route.toUpperCase().split(' ').join('-') : '—', r.date, ...(showAge ? [(r.date ? age(r.date) : 0) + ' يوم'] : []), n(r.total)];
+  await document.fonts.ready; const W = 1240, H = 1754, X = 80, PER = 27, pages = [], total = sum(rows, 'total'), person = r => r.tab === OWN ? memo(r) : r.sub, withSub = rows.some(r => person(r) && person(r) !== who);
+  const heads = ['#', 'المسافر', ...(withSub ? [rows[0].tab === OWN ? 'لمن' : 'تابعة لـ'] : []), 'رقم التذكرة', 'المسار', 'التاريخ', ...(showAge ? ['صارلها'] : []), 'المبلغ'];
+  const line = (r, k) => [k + 1, bare(r), ...(withSub ? [person(r) || '—'] : []), r.no || r.route, r.no ? r.route.toUpperCase().split(' ').join('-') : '—', r.date, ...(showAge ? [(r.date ? age(r.date) : 0) + ' يوم'] : []), n(r.total)];
   const body = rows.map(line), ruler = document.createElement('canvas').getContext('2d'), GAP = 26; let Z = 23, wide;
   /* Every column is as wide as its longest text. The type shrinks until the row fits, and only the name may be cut. */
   do { Z--; const m = (t, w) => { ruler.font = `${w} ${Z}px UI,Tahoma,sans-serif`; return ruler.measureText(String(t)).width; }; wide = heads.map((h, i) => Math.ceil(body.reduce((a, v) => Math.max(a, m(v[i], i === heads.length - 1 ? 700 : 400)), m(h, 700))) + GAP); } while (Z > 17 && wide.reduce((a, b) => a + b, 0) > W - 2 * X);
@@ -645,12 +651,12 @@ const saveFile = async (name, blob) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 const pdf = async (kind, of) => {
-  const who = of || (sub === '*' ? tab : cname(sub)), base = of ? S.rows.filter(r => r.tab === of) : mine(), rows = (kind === 'paid' ? base.filter(r => r.paid) : kind === 'late' ? base.filter(late) : owes(base)).sort((a, b) => a.date.localeCompare(b.date)); if (!rows.length) return;
+  const who = of || subName(), base = of ? S.rows.filter(r => r.tab === of) : mine(), rows = (kind === 'paid' ? base.filter(r => r.paid) : kind === 'late' ? base.filter(late) : owes(base)).sort((a, b) => a.date.localeCompare(b.date)); if (!rows.length) return;
   const title = { paid: 'التذاكر المدفوعة', due: 'التذاكر غير المدفوعة', late: 'تذاكر عبرت أسبوعين وما مدفوعة' }[kind]; toast('جاري تجهيز الـPDF...');
   try { await saveFile(`${who} - ${title} - ${S.today}.pdf`.replace(/[()]/g, ''), await sheetPdf(title, who, rows, kind !== 'paid')); toast('الـPDF جاهز: ' + tickets(rows.length)); } catch (e) { console.warn(e); toast('ما انحفظ الملف، جرب مرة ثانية.'); }
 };
 const copyLate = async t => {
-  const R = S.rows.filter(r => r.tab === t && late(r)).sort((a, b) => a.date.localeCompare(b.date)), text = `السلام عليكم ${t}\nهاي التذاكر صارلها أكثر من أسبوعين وما مسددة:\n\n` + R.map(r => `- ${r.name.split(' - ملاحظة: ')[0]}، ${r.date}، ${n(r.total)}`).join('\n') + `\n\nالمجموع: ${n(sum(R, 'total'))} دينار`;
+  const R = S.rows.filter(r => r.tab === t && late(r)).sort((a, b) => a.date.localeCompare(b.date)), text = `السلام عليكم ${t}\nهاي التذاكر صارلها أكثر من أسبوعين وما مسددة:\n\n` + R.map(r => `- ${bare(r)}، ${r.date}، ${n(r.total)}`).join('\n') + `\n\nالمجموع: ${n(sum(R, 'total'))} دينار`;
   try { await navigator.clipboard.writeText(text); toast('انسخت الرسالة، الصقها ودزها'); } catch (e) { ask('الرسالة', `<textarea readonly rows="9">${esc(text)}</textarea>`, ''); }
 };
 /** Flap tiles rattle through the digits and stop from left to right. */
@@ -696,19 +702,23 @@ const row = v => { const i = v.lastIndexOf('|'); return S.rows.find(r => r.tab =
 const ref = r => ({ tab: r.tab, row: r.row, no: r.no, name: r.name, total: r.total });
 
 let lastTap = -1e4;
-const saveTo = (cid, force) => {
+const whoField = (value = '', must = false) => field('note', 'اسم الشخص، أو أي ملاحظة', value, `maxlength="200" list="people" autocomplete="off" ${must ? 'required' : ''}`) + `<datalist id="people">${people().map(p => `<option value="${esc(p)}">`).join('')}</datalist>`;
+const saveTo = (cid, force, person) => {
   // a double tap must not send the next ticket too
   if (performance.now() - lastTap < 700) return;
   const G = groups(), i = G.findIndex(g => g.k === cur), t = G[i]?.t; if (!t) return;
-  if (t.some(p => !p.total)) return editTicket(t.find(p => !p.total).f, () => saveTo(cid, force));
+  if (t.some(p => !p.total)) return editTicket(t.find(p => !p.total).f, () => saveTo(cid, force, person));
+  const own = client(cid)?.tab === OWN;
+  if (own && person == null && t.some(p => !p.note)) return ask('لمن هاي التذكرة؟', whoField(), 'سجّلها', v => { setTimeout(() => saveTo(cid, force, v.note.trim())); });
+  if (person) t.forEach(p => { p.note ||= person; });
   const dup = t.map(p => inSheet(p.no)).find(Boolean);
-  if (dup && !force) return ask('مسجلة أصلاً', `<p>هذي التذكرة موجودة عند ${esc(cname(dup.cid))} بتاريخ ${dup.date}. تسجلها مرة ثانية؟</p>`, 'سجّلها', () => { setTimeout(() => saveTo(cid, true)); });
+  if (dup && !force) return ask('مسجلة أصلاً', `<p>هذي التذكرة موجودة عند ${esc(cname(dup.cid))} بتاريخ ${dup.date}. تسجلها مرة ثانية؟</p>`, 'سجّلها', () => { setTimeout(() => saveTo(cid, true, person)); });
   lastTap = performance.now(); t.forEach(p => hidden.add(p.f)); cur = (G[i + 1] || G[i - 1])?.k; msg = ''; sendPass(cid, () => { draw(); if (scrollY > 90) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });
   toast(`${t.length > 1 ? tickets(t.length) + ' راحت' : 'راحت'} إلى ${cname(cid)}`);
   send('save', [t.map(p => ({ f: p.f, p })), cid, !!force], r => {
     t.forEach(p => hidden.delete(p.f));
     if (r.dup) return toast(`${r.dup[0].name} مسجلة أصلاً عند ${cname(r.dup[0].cid)}، رجعتها للقائمة.`);
-    lastRefs = r.refs; toast(`انحفظت عند ${cname(cid)}`, () => { send('takeBack', [r.refs]); }, '<button data-a="note">ملاحظة</button>');
+    lastRefs = r.refs; toast(own ? `انحفظت بتذاكري${person ? ` لـ ${person}` : ""}` : `انحفظت عند ${cname(cid)}`, () => { send('takeBack', [r.refs]); }, '<button data-a="note">ملاحظة</button>');
   }, () => t.forEach(p => hidden.delete(p.f)));
 };
 let lastRefs = null;
@@ -723,7 +733,10 @@ const act = {
   prev() { const G = groups(); cur = G[G.findIndex(g => g.k === cur) - 1]?.k; draw(); }, next() { const G = groups(); cur = G[G.findIndex(g => g.k === cur) + 1]?.k; draw(); },
   split() { const g = groups().find(g => g.k === cur); split.add(g.k); cur = g.t[0].f; draw(); },
   skip() { const G = groups(), i = G.findIndex(g => g.k === cur), fs = G[i].t.map(p => p.f); fs.forEach(f => hidden.add(f)); cur = (G[i + 1] || G[i - 1])?.k; draw(); const free = () => fs.forEach(f => hidden.delete(f)); send('skip', [fs], free, free); toast('انشالت من القائمة', () => send('unskip', [fs])); },
-  note() { const refs = lastRefs; $('#toast').hidden = true; ask('ملاحظة', field('note', 'تنكتب بجانب اسم المسافر', '', 'maxlength="200" required placeholder="مثلاً: يدفع يوم الخميس"'), 'احفظ', v => { send('setNote', [refs, v.note], () => toast('انحفظت الملاحظة')); }); },
+  note(keep) {
+    const refs = lastRefs, own = refs[0].tab === OWN, r = refs.length === 1 && S.rows.find(x => x.tab === refs[0].tab && x.row === refs[0].row), was = r ? memo(r) : ''; if (!keep) $('#toast').hidden = true;
+    ask(own ? 'لمن هاي التذكرة؟' : 'ملاحظة', own ? whoField(was) : field('note', 'تنكتب بجانب اسم المسافر', was, `maxlength="200" ${was ? '' : 'required'} placeholder="مثلاً: يدفع يوم الخميس"`), 'احفظ', v => { send('setNote', [refs, v.note], () => toast(v.note.trim() ? 'انحفظت الملاحظة' : 'انشالت الملاحظة')); });
+  },
   allpaid() { const R = owes(mine()); ask('دفعوا كلهم؟', `<p>${tickets(R.length)} مجموعها ${n(sum(R, 'total'))} راح تصير مدفوعة.</p>`, 'إي، دفعوا', () => { const refs = R.map(ref); R.forEach(r => r.paid = true); draw(); send('setPaidMany', [refs, true], () => toast('انسجلت كلها مدفوعة', () => send('setPaidMany', [refs, false]))); }); },
   mix() { Orbit.mix(); }, lay() { Orbit.lay(); }, shelf() { Orbit.shelf(); }, paybook() { Orbit.payBook(); }, morebook() { open = row(peek); openRow(open); }, shutbook() { Orbit.shut(); }, nextbook() { Orbit.next(1); }, prevbook() { Orbit.next(-1); },
   rowpay() { const r = open; $('#dlg').close(); pay(r); },
@@ -737,7 +750,7 @@ const act = {
   leave() { $('#dlg').close(); Door.leave(); }, leaveall() { $('#dlg').close(); Door.leave(true); },
   link() { const v = $('#link').value; if (v) send('setSheet', [v], () => { document.activeElement.blur(); draw(); pull(true); }); }
 };
-const openRow = r => ask(`<bdi>${esc(r.name || 'بدون اسم')}</bdi>`, `<p class="mute">${isTicket(r) ? path(r.route) : esc(r.route)} · ${esc(r.date)}${r.no ? `<br><span class="ltr">${esc(r.no)}</span>` : ''}<br>السعر ${n(r.total)}${r.fare ? `، الفير ${n(r.fare)}` : ''}</p><button type="button" class="${r.paid ? '' : 'go'}" data-a="rowpay" style="min-height:54px;font-size:18px">${r.paid ? 'رجّعها ما دفع' : 'دفع هاي التذكرة'}</button><h3>انقلها إلى</h3><div class="who">${savable().map(c => `<button type="button" data-move="${esc(c.id)}" ${c.id === r.cid ? 'disabled' : ''}>${esc(c.name)}</button>`).join('')}</div><div class="acts"><button type="button" data-a="rownote">ملاحظة</button>${isTicket(r) ? '<button type="button" data-a="rowback">شيلها ورجّعها للتذاكر الجديدة</button>' : ''}</div>`, '');
+const openRow = r => ask(`<bdi>${esc(bare(r))}</bdi>`, `${memo(r) ? `<p><span class="memo">${esc(memo(r))}</span></p>` : ''}<p class="mute">${isTicket(r) ? path(r.route) : esc(r.route)} · ${esc(r.date)}${r.no ? `<br><span class="ltr">${esc(r.no)}</span>` : ''}<br>السعر ${n(r.total)}${r.fare ? `، الفير ${n(r.fare)}` : ''}</p><button type="button" class="${r.paid ? '' : 'go'}" data-a="rowpay" style="min-height:54px;font-size:18px">${r.paid ? 'رجّعها ما دفع' : 'دفع هاي التذكرة'}</button><h3>انقلها إلى</h3><div class="who">${savable().map(c => `<button type="button" data-move="${esc(c.id)}" ${c.id === r.cid ? 'disabled' : ''}>${esc(c.name)}</button>`).join('')}</div><div class="acts"><button type="button" data-a="rownote">ملاحظة</button>${isTicket(r) ? '<button type="button" data-a="rowback">شيلها ورجّعها للتذاكر الجديدة</button>' : ''}</div>`, '');
 let open = null;
 act.rownote = () => { lastRefs = [ref(open)]; $('#dlg').close(); act.note(); };
 act.rowback = () => { const r = open; $('#dlg').close(); send('takeBack', [[ref(r)]], () => toast('رجعت للتذاكر الجديدة')); };
@@ -755,7 +768,7 @@ document.addEventListener('click', e => {
   else if (d.sub) { sub = d.sub; entering = true; draw(); } else if (d.list) { list = d.list; draw(); } else if (d.save) saveTo(d.save); else if (d.edit) editTicket(d.edit);
   else if (d.in) { cur = d.in; draw(); } else if (d.day) { day = d.day; draw(); }
   else if (d.row) { open = row(d.row); openRow(open); }
-  else if (d.move) { const r = open, was = r.cid, c = d.move; $('#dlg').close(); send('move', [ref(r), c], () => { const now = S.rows.find(x => x.cid === c && (key(r.no) ? key(x.no) === key(r.no) : x.name === r.name && x.total === r.total)); toast('انتقلت إلى ' + cname(c), now && !client(was)?.loose ? () => send('move', [ref(now), was]) : null); }); }
+  else if (d.move) { const r = open, was = r.cid, c = d.move; $('#dlg').close(); send('move', [ref(r), c], () => { const now = S.rows.find(x => x.cid === c && (key(r.no) ? key(x.no) === key(r.no) : x.name === r.name && x.total === r.total)); toast('انتقلت إلى ' + cname(c), now && !client(was)?.loose ? () => send('move', [ref(now), was]) : null); if (now?.tab === OWN && !memo(now)) { lastRefs = [ref(now)]; act.note(true); } }); }
   else if (d.pay) pay(row(d.pay));
   else if (d.rev) { const v = day; send('setReviewed', [v, d.rev === '1'], () => toast(d.rev === '1' ? 'عاشت ايدك، انحفظت المراجعة' : 'رجعت ما مراجعة')); }
   else if (d.miss) { const i = stmt.items.find(i => key(i.no) === d.miss); send('addPending', [{ no: i.no.replace(/^(\d{3})(\d{10})$/, '$1 $2'), name: i.name, pnr: i.pnr, date: i.date }], () => toast('راحت للتذاكر الجديدة، كمّل سعرها وزبونها')); }
