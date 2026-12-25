@@ -173,7 +173,7 @@ const pending = () => S.pending.filter(p => !hidden.has(p.f)).map(p => ({ ...p, 
 /** Tickets of one booking go together, because a booking belongs to one client. */
 const groups = () => { const g = new Map(); for (const p of pending()) { const k = p.pnr && !split.has(p.pnr) ? p.pnr : p.f; g.has(k) ? g.get(k).push(p) : g.set(k, [p]); } return [...g].map(([k, t]) => ({ k, t })); };
 const inSheet = no => key(no) && S.rows.find(r => key(r.no) === key(no));
-const doubles = () => { const m = new Map(); S.rows.forEach(r => { const k = key(r.no); if (k) m.has(k) ? m.get(k).push(r) : m.set(k, [r]); }); return [...m.values()].filter(a => a.length > 1); };
+const doubles = () => { const m = new Map(); S.rows.forEach(r => { const k = key(r.no); if (k) m.has(k) ? m.get(k).push(r) : m.set(k, [r]); }); return [...m.values()].filter(a => a.length > 1 && !a.some(r => memo(r).includes('مو مكررة'))); };
 
 // ---------- look ----------
 const TONE = ['#2c6b7c', '#a85b35', '#6b4a86', '#3f6694', '#8f4357', '#4c7463', '#7c6a35', '#4d5a69'];
