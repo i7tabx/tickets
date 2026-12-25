@@ -180,14 +180,10 @@ const TONE = ['#c8102e'];
 const tone = id => TONE[Math.max(0, S.clients.findIndex(c => c.id === id)) % TONE.length];
 const av = c => !c.loose ? crest(c.name) : `<span class="av" style="--k:${tone(c.id)}" aria-hidden="true">${esc(c.loose ? '؟' : c.name.split(' ').slice(0, 2).map(w => w.replace(/^ال/, '')[0]).join('\u200c'))}</span>`;
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICON = {
-  home: svg('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'),
-  inbox: svg('<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14.500 6v2m0 3v2m0 3v2"/>'),
-  review: svg('<circle cx="12" cy="12" r="8.500"/><path d="M8 12.500l2.700 2.700L16 9.500"/>'),
-  radar: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.800-6"/><circle cx="8.500" cy="8.500" r=".6" fill="currentColor"/>'),
-  clients: svg('<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.7-3.700 3.300-5.500 6.500-5.500s5.800 1.800 6.500 5.500"/><path d="M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.500c1.900.8 3.100 2.500 3.500 5"/>'),
-  statement: svg('<path d="M6 3h8l4 4v14H6z"/><path d="M9 11h6M9 14.500h6M9 18h3.500"/>')
-};
+// ---------- icons: Lucide ----------
+const ICON = { home: svg('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'), inbox: svg('<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>'), review: svg('<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'), radar: svg('<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27"/><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91"/><path d="M12 18h.01"/><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>'), clients: svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>'), statement: svg('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>') };
+const SIGN = { day: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'), night: svg('<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>'), loud: svg('<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>'), mute: svg('<path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/>') };
+
 const PLANE = svg('<path d="M4 12h15M13 6l6 6-6 6"/>');
 const NEXT = svg('<path d="M14.500 5.500L8 12l6.500 6.500"/>'), PREV = svg('<path d="M9.500 5.500L16 12l-6.500 6.500"/>');
 const CITY = { BSR: 'البصرة', BGW: 'بغداد', EBL: 'أربيل', NJF: 'النجف', ISU: 'السليمانية', KIK: 'كركوك', OSM: 'الموصل', XNH: 'الناصرية', IST: 'إسطنبول', SAW: 'إسطنبول', ESB: 'أنقرة', AYT: 'أنطاليا', DXB: 'دبي', SHJ: 'الشارقة', AUH: 'أبوظبي', DOH: 'الدوحة', KWI: 'الكويت', BAH: 'البحرين', MCT: 'مسقط', JED: 'جدة', MED: 'المدينة', RUH: 'الرياض', BEY: 'بيروت', DAM: 'دمشق', AMM: 'عمّان', CAI: 'القاهرة', IKA: 'طهران', THR: 'طهران', MHD: 'مشهد', TBS: 'تبليسي', GYD: 'باكو', DEL: 'دلهي', BOM: 'مومباي', KUL: 'كوالالمبور', CAN: 'كوانزو', FRA: 'فرانكفورت', CPH: 'كوبنهاغن', MSQ: 'مينسك', SVO: 'موسكو', VKO: 'موسكو' };
@@ -202,14 +198,54 @@ const barcode = no => { let x = 0, s = ''; for (const d of (key(no) || '20734104
 const fig = (l, v, k = '') => `<div><dt>${l}</dt><dd class="${k}">${v}</dd></div>`;
 
 // ---------- screens: each returns [sky part, page part, sky size] ----------
+// ---------- small sounds, made on the spot. Off until the owner turns them on ----------
+const Sound = (() => {
+  let on = false, ctx, hiss, last = 0;
+  try { on = localStorage.sound === 'on'; } catch (e) {}
+  const button = () => { const b = $('#sndbtn'); b.innerHTML = SIGN[on ? 'loud' : 'mute']; b.setAttribute('aria-label', on ? 'سكّت الصوت' : 'شغّل الصوت'); b.setAttribute('aria-pressed', on); };
+  /** The browser allows sound only after a touch, so the engine starts on the first one. */
+  const ready = () => { if (!on) return false; if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; ctx = new C(); hiss = ctx.createBuffer(1, ctx.sampleRate * .4, ctx.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (ctx.state === 'suspended') ctx.resume(); return ctx.state === 'running'; };
+  const noise = (from, to, q, loud, len, rise) => { const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = hiss; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(loud, t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(f).connect(g).connect(ctx.destination); s.start(t, Math.random() * .1, len + .02); };
+  addEventListener('pointerdown', () => { if (on) ready(); }, { passive: true });
+  return {
+    button,
+    /** One leaf of the board lands. */
+    click() { const t = performance.now(); if (t - last < 26 || !ready()) return; last = t; noise(2600 + Math.random() * 700, 1500, 2.2, .055, .028, .002); },
+    /** A ticket slides like paper. */
+    swoosh() { if (ready()) noise(700, 2400, .9, .045, .24, .07); },
+    toggle() { on = !on; try { localStorage.sound = on ? 'on' : 'off'; } catch (e) {} button(); toast(on ? 'اشتغل الصوت' : 'انسكت الصوت'); if (on) { ready(); setTimeout(() => Sound.swoosh(), 60); } }
+  };
+})();
+// ---------- what stays on screen while a filter changes ----------
+const FX = window.Motion, gliders = new Map();
+/** The white pill slides from the old choice to the new one on a spring, on every row of filters. */
+const glide = still => document.querySelectorAll('.picks,.who,.chips').forEach((box, i) => {
+  const on = box.querySelector('[aria-pressed=true]'), key = box.className + i, was = gliders.get(key); let p = box.querySelector(':scope>.pill'); if (!on) { p?.remove(); gliders.delete(key); return; }
+  const to = { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight }; if (!p) { p = document.createElement('i'); p.className = 'pill'; box.prepend(p); }
+  if (was && !still && p.isConnected && was.x === to.x && was.w === to.w && p.style.width) return; gliders.set(key, to); p.style.top = to.y + 'px'; p.style.height = to.h + 'px'; p.style.left = 0;
+  const put = (x, w) => { p.style.transform = `translateX(${x}px)`; p.style.width = w + 'px'; };
+  if (!was || still || matchMedia('(prefers-reduced-motion: reduce)').matches || !FX) return put(to.x, to.w); put(was.x, was.w); p._run?.stop(); p._run = FX.animate(0, 1, { type: 'spring', stiffness: 380, damping: 34, onUpdate: k => put(was.x + (to.x - was.x) * k, was.w + (to.w - was.w) * k) });
+});
+/** The heading, the board, the buttons and the filters are never taken down: only what really changed is written again. */
+const patchHome = html => {
+  const cur = $('#hero .say'); if (!cur) return false; const t = document.createElement('template'); t.innerHTML = html; const next = t.content.querySelector('.say'), a = s => cur.querySelector(s), b = s => next.querySelector(s); if (!a('.count') || !b('.count')) return false;
+  for (const s of ['.l1', '.lede']) if (a(s).innerHTML !== b(s).innerHTML) { a(s).innerHTML = b(s).innerHTML; if (!calm) FX?.animate(a(s), { opacity: [.25, 1], y: [5, 0] }, { duration: .28 }); }
+  if (a('.title').className !== b('.title').className) a('.title').className = b('.title').className;
+  if (a('.flaps').getAttribute('aria-label') !== b('.flaps').getAttribute('aria-label')) { a('.flaps').setAttribute('aria-label', b('.flaps').getAttribute('aria-label')); a('.flaps').innerHTML = b('.flaps').innerHTML; rattle(cur); if (!calm) { const g = a('.pulse') || a('.count').appendChild(Object.assign(document.createElement('i'), { className: 'pulse' })); FX?.animate(g, { opacity: [0, .9, 0], scale: [.92, 1.06, 1.12] }, { duration: .9, ease: 'easeOut' }); } }
+  if (a('.cta').innerHTML !== b('.cta').innerHTML) a('.cta').innerHTML = b('.cta').innerHTML;
+  const P = [...a('.picks').querySelectorAll('button')], Q = [...b('.picks').querySelectorAll('button')];
+  if (P.length === Q.length && P.every((x, i) => x.dataset.only === Q[i].dataset.only)) P.forEach((x, i) => { x.setAttribute('aria-pressed', Q[i].getAttribute('aria-pressed')); const m = x.querySelector('small'), k = Q[i].querySelector('small').textContent; if (m.textContent !== k) m.textContent = k; });
+  else { const pill = a('.picks>.pill'); a('.picks').innerHTML = b('.picks').innerHTML; if (pill) a('.picks').prepend(pill); }
+  return true;
+};
 // ---------- the Al-Barseem clover: five leaves, as many filled as the ticket's tier ----------
 const LEAF = 'M0-42.400C2.500-45 6-46 9.500-45.800C16-45.400 20-40.500 19.900-34.400C19.800-27.500 14-23 10-18C7-14 4.400-11.500 3.200-7.500H-3.200C-4.400-11.500-7-14-10-18C-14-23-19.800-27.500-19.900-34.400C-20-40.500-16-45.400-9.500-45.800C-6-46-2.500-45 0-42.400Z', VEIN = 'M-1.300-8L0-31L1.300-8Z';
 /** The leaves fill from the top one: right, left, lower left, lower right. */
 const LEAVES = [0, 72, 288, 216, 144];
 /** All five leaves are always drawn on the same circle. Colours come from CSS: --leaf for a filled leaf, --rim for the outline of an empty one. */
-const CloverTierIcon = ({ tier = 5 } = {}) => {
+const CloverTierIcon = ({ tier = 5, theme = '' } = {}) => {
   const k = Math.max(1, Math.min(5, Math.round(tier)));
-  return `<svg class="clover" viewBox="-50 -48 100 96" aria-hidden="true" data-tier="${k}">${LEAVES.map((a, i) => `<g transform="rotate(${a})">${i < k ? `<path class="on" fill-rule="evenodd" d="${LEAF}${VEIN}"/><path class="in" transform="translate(0 -5.500) scale(.76 .82)" d="${LEAF}"/>` : `<path class="off" d="${LEAF}"/><path class="vein" d="${VEIN}"/>`}</g>`).join('')}</svg>`;
+  return `<svg class="clover${theme ? ' th-' + theme : ''}" viewBox="-50 -48 100 96" aria-hidden="true" data-tier="${k}">${LEAVES.map((a, i) => `<g transform="rotate(${a})">${i < k ? `<path class="on" fill-rule="evenodd" d="${LEAF}${VEIN}"/><path class="in" transform="translate(0 -5.500) scale(.76 .82)" d="${LEAF}"/>` : `<path class="off" d="${LEAF}"/><path class="vein" d="${VEIN}"/>`}</g>`).join('')}</svg>`;
 };
 /** The price alone picks the tier. Prices are in dinars, highest first. */
 const TIERS = [
@@ -245,22 +281,28 @@ const crest = (() => {
 })();
 // ---------- background: one shot of the Al-Barseem jet, by day and by night ----------
 const Film = (() => {
-  const box = $('#film'), cam = box.querySelector('.cam'), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, RAD = Math.PI / 180;
+  const box = $('#film'), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, RAD = Math.PI / 180;
   /** How high the sun stands over Basra now, in degrees. */
   const sun = () => { const d = new Date(), n = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, b = 2 * Math.PI * (n - 81) / 365, dec = 23.44 * Math.sin(b) * RAD, eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b), h = ((d.getUTCHours() + d.getUTCMinutes() / 60 + eot / 60 - 12) * 15 + 47.8) * RAD; return Math.asin(Math.sin(30.5 * RAD) * Math.sin(dec) + Math.cos(30.5 * RAD) * Math.cos(dec) * Math.cos(h)) / RAD; };
-  const MODES = ['auto', 'day', 'night'], ICONS = { day: '<circle cx="12" cy="12" r="4.300"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>', night: '<path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/>' };
+  const MODES = ['auto', 'day', 'night'];
   let mode = 'auto', sky = '', busy = false;
   try { if (MODES.includes(localStorage.sky)) mode = localStorage.sky; } catch (e) {}
   const wanted = () => mode === 'auto' ? sun() > -1 ? 'day' : 'night' : mode;
-  const button = () => { const b = $('#skybtn'); b.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[sky]}</svg>${mode === 'auto' ? '<small>تلقائي</small>' : ''}`; b.setAttribute('aria-label', 'السما: ' + { auto: 'حسب وقت البصرة', day: 'نهار', night: 'ليل' }[mode]); };
-  /** Photo, tickets and pages change together in one half-second fade. */
+  const button = () => { const b = $('#skybtn'); b.innerHTML = `${SIGN[sky]}${mode === 'auto' ? '<small>تلقائي</small>' : ''}`; b.setAttribute('aria-label', 'السما: ' + { auto: 'حسب وقت البصرة', day: 'نهار', night: 'ليل' }[mode]); };
+  /** Photo, tickets and pages change together in one short fade. */
   const dress = soft => { const k = wanted(); if (k === sky) return button(); const set = () => { sky = k; document.documentElement.dataset.sky = k; button(); }; soft && !quiet && document.startViewTransition && !document.hidden ? document.startViewTransition(set) : set(); };
-  dress();
+  dress(); Sound.button();
+  // three planes answer the mouse: the sky a little, the aircraft more, the tickets most (those move in their own loop)
+  const planes = () => { if (quiet || !FX || !matchMedia('(hover:hover) and (pointer:fine)').matches) return; const sk = box.querySelector('.sk'), jt = box.querySelector('.jt'), mx = FX.motionValue(0), my = FX.motionValue(0), sx = FX.springValue(mx, { stiffness: 45, damping: 16 }), sy = FX.springValue(my, { stiffness: 45, damping: 16 }); const put = () => { const x = sx.get(), y = sy.get(); sk.style.setProperty('--p', `${(x * -14).toFixed(2)}px,${(y * -7).toFixed(2)}px`); jt.style.setProperty('--p', `${(x * -34).toFixed(2)}px,${(y * -16).toFixed(2)}px`); }; sx.on('change', put); sy.on('change', put); addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mx.set(e.clientX / innerWidth - .5); my.set(e.clientY / innerHeight - .5); }, { passive: true }); };
   return {
-    start() { setInterval(() => dress(true), 60000); document.addEventListener('visibilitychange', () => document.hidden || dress(true)); },
+    /** The body of the aircraft always starts below the filters, on any window: it moves down, and gets smaller when there is no room. */
+    fit(under, right) { const e = box.querySelector('.fit'); if (innerWidth < 768) return; const H = innerHeight, h = Math.max(H, innerWidth / 1.53699), top = H - h * .3759, end = H - h * .1683, want = Math.max(top, under + 12), s = Math.max(.42, Math.min(1, (H - 14 - want) / (end - top))); const w = h * 1.53699 * .84317, fin = innerWidth / 2 + h * 1.53699 * (.11025 + .421585 - .5) + w * .235 * s, x = Math.max(0, Math.min(innerWidth * .05, right + 14 - fin)); e.style.transform = want > top + .5 || s < 1 || x ? `translate(${x.toFixed(1)}px,${(want - top).toFixed(1)}px) scale(${s.toFixed(4)})` : ''; },
+    /** On a phone the aircraft flies in the space between the deck and the bar at the bottom, when there is any. */
+    under(from, to) { const h = Math.max(innerHeight, innerWidth / .46137), size = h * .46137 * .9484 * 550 / 2172, mid = innerHeight - h + h * .76069 + size * .52, room = to - from; box.querySelector('.fit').style.transform = room > 40 ? `translateY(${((from + to) / 2 + Math.min(0, (room - size) / 5) - mid).toFixed(1)}px)` : ''; },
+    start() { planes(); setInterval(() => dress(true), 60000); document.addEventListener('visibilitychange', () => document.hidden || dress(true)); },
     mode() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; try { localStorage.sky = mode; } catch (e) {} dress(true); toast({ auto: 'السما حسب وقت البصرة', day: 'نهار', night: 'ليل' }[mode]); },
     /** Paid or saved: the camera moves in on the jet and back. */
-    go() { if (quiet || busy) return; busy = true; cam.animate([{ transform: 'none' }, { transform: 'scale(1.07) translateY(1.5%)', offset: .4 }, { transform: 'none' }], { duration: 1900, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { busy = false; }; }
+    go() { if (quiet || busy) return; busy = true; const jt = box.querySelector('.jt'); jt.animate([{ translate: '0 0' }, { translate: '-2.6vw -10px', offset: .35 }, { translate: '0 0' }], { duration: 2400, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { busy = false; }; }
   };
 })();
 const topCity = tk => { const m = {}; tk.forEach(r => new Set((r.route || '').toUpperCase().split(/\s+/)).forEach(c => { if (c !== 'BSR' && CITY[c]) m[CITY[c]] = (m[CITY[c]] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]?.[0] || '—'; };
@@ -278,7 +320,7 @@ const flap = v => `<span class="flaps" dir="ltr" role="text" aria-label="${n(v)}
 const letters = s => s.replace(/\(.*/, '').split(' ').slice(0, 2).map(w => w.replace(/^ال/, '')[0]).join('\u200c');
 const avTab = t => crest(t);
 
-let animate = true;
+let animate = true, swapping = false;
 const spot = r => esc(isTicket(r) ? goesTo(r) : r.route.split(' ')[0]);
 /** A tier as a boarding pass. A tap shows only its unpaid tickets above. */
 const tierCard = (t, rows) => {
@@ -288,7 +330,7 @@ const tierCard = (t, rows) => {
 /** The two aircraft of the fleet: tiers 1 to 4 fly on the airliner, tier 5 on the private jet. */
 const fleet = rows => {
   const top = rows.filter(r => tierOf(r.total).tier === 5), rest = rows.filter(r => tierOf(r.total).tier < 5), line = R => `<span>${R.length ? tickets(R.length) : 'ماكو تذاكر'}</span><b>${n(sum(R, 'total'))}</b>`;
-  return `<div class="fleet"><figure class="ac"><div class="pic"><img class="day" src="sky-day.webp" alt="" loading="lazy" decoding="async"><img class="night" src="sky-night.webp" alt="" loading="lazy" decoding="async"></div><figcaption><h3>الرحلات العادية</h3><p>${line(rest)}</p></figcaption></figure><figure class="ac vip"><div class="pic">${CloverTierIcon({ tier: 5 })}</div><figcaption><h3>الرحلات الخاصة VIP</h3><p>${line(top)}</p></figcaption></figure></div>`;
+  return `<div class="fleet"><figure class="ac"><div class="pic"><span class="mini-shot"><img class="day" src="sky-day.webp" alt="" loading="lazy" decoding="async"><img class="night" src="sky-night.webp" alt="" loading="lazy" decoding="async"><img class="day j" src="jet-day-m.webp" alt="" loading="lazy" decoding="async"><img class="night j" src="jet-night-m.webp" alt="" loading="lazy" decoding="async"></span></div><figcaption><h3>الرحلات العادية</h3><p>${line(rest)}</p></figcaption></figure><figure class="ac vip"><div class="pic">${CloverTierIcon({ tier: 5, theme: 'night' })}</div><figcaption><h3>الرحلات الخاصة VIP</h3><p>${line(top)}</p></figcaption></figure></div>`;
 };
 const home = () => {
   const p = pending().length, un = owes(S.rows), F = un.filter(inOnly), old = F.filter(late), debt = sum(F, 'total'), tk = S.rows.filter(isTicket), list = tabs().map(t => { const u = owes(S.rows.filter(r => r.tab === t)); return { t, due: sum(u, 'total'), old: sum(u.filter(late), 'total') }; }).filter(x => x.due).sort((a, b) => b.due - a.due), max = Math.max(1, ...list.map(x => x.due));
@@ -341,15 +383,21 @@ const Orbit = (() => {
   const TILT = [-16, 12, -8, 15, -13, 9, -18, 11, -6, 17, -12, 7], books = new Map();
   let box, W = 0, H = 0, T = 0, B = 0, sayB = 0, BW = 150, BH = 199, path = [], on = false, running = false, last = 0, now = 0, phase = 0, phaseV = 0, mx = .5, my = .5, px = -1e4, py = -1e4, hover = null, held = null, spin = null, focusAt = 0, throws = 0, fx = 0, fy = 0, first = true, tilts = [...TILT], beat = 0, deckAt = 0, deckTo = 0, deckY = 0, swipe = null;
   const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), step01 = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  /** Where a thing really sits in the page, even while it is still sliding in. */
+  const docY = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
   /** A rounded rectangle, walked by length so the booklets keep equal gaps. */
   const layout = () => {
     if (!box || !box.clientWidth) return; W = box.clientWidth; H = box.clientHeight; const top = box.getBoundingClientRect().top, nav = $('#nav'), fixed = getComputedStyle(nav).position === 'fixed';
     T = $('#desk .bar1').getBoundingClientRect().bottom - top; B = (W < 768 && !laid ? Math.min(H, innerHeight) : H) - (fixed ? nav.offsetHeight : 0); 
-    BW = W < 768 ? laid ? Math.min(W * .305, 134) : Math.min(W * .345, 168) : Math.min(clamp(W * .132, 122, 230), (B - T) * .25); BH = BW * 1.477; const sky = $('#sky'); sky.style.setProperty('--w', BW + 'px'); sky.classList.toggle('sm', BW < 150);
-    const say = $('.say'), slot = $('.deck'); sayB = say ? say.getBoundingClientRect().bottom - top : T + 200; if (slot?.offsetHeight) { const d = slot.getBoundingClientRect(); deckY = d.top - top + d.height / 2; }
+    BW = W < 768 ? laid ? Math.min(W * .305, 134) : Math.min(W * .345, 168) : Math.min(clamp(W * .132, 122, 230), (B - T) * .25); BH = BW * 1.477; 
+    // a short phone: the deck gets a little smaller when that makes room for the whole aircraft under it
+    if (W < 768 && !laid && $('.deck')) { const free = B - (docY($('.deck')) - docY(box)) - 18, small = W * .3; if (free - BH < 88 && free - small * 1.477 > 58) { BW = Math.max(small, (free - 88) / 1.477); BH = BW * 1.477; } else if (free < BH) { BW = Math.max(W * .265, (free + 6) / 1.477); BH = BW * 1.477; } }
+    const sky = $('#sky'); sky.style.setProperty('--w', BW + 'px'); sky.classList.toggle('sm', BW < 150); sky.classList.toggle('xs', BW < 126);
+    const say = $('.say'), slot = $('.deck'); sayB = say ? say.getBoundingClientRect().bottom - top : T + 200; if (slot?.offsetHeight) { deckY = docY(slot) - docY(box) + slot.offsetHeight / 2; if (W < 768 && !laid) Film.under(deckY + docY(box) + BH / 2, B + docY(box)); }
     const few = Math.ceil(ring().length / 3), tall = laid && W < 768 ? sayB + few * (BH * .9 + 16) + 96 : 0; sky.style.minHeight = tall > innerHeight ? Math.round(tall) + 'px' : '';
     const rx = W / 2 - BW * .6, hi = T + BH * .6, lo = B + BH * .05, ry = (lo - hi) / 2, cy = (lo + hi) / 2, P = []; let L = 0;
     for (let i = 0; i <= 720; i++) { const a = i / 720 * TAU - Math.PI / 2, c = Math.cos(a), s = Math.sin(a), x = W / 2 + Math.sign(c) * Math.sqrt(Math.abs(c)) * rx, y = cy + Math.sign(s) * Math.sqrt(Math.abs(s)) * ry; if (i) L += Math.hypot(x - P[i - 1][0], y - P[i - 1][1]); P.push([x, y, L]); }
+    const row = $('.picks'); if (row && !laid) { const all = row.querySelectorAll('button'); Film.fit(docY(row) + row.offsetHeight, Math.max(...[...all].map(b => b.getBoundingClientRect().right))); };
     path = P; if (calm) still();
   };
   const at = u => { const d = ((u % 1) + 1) % 1 * path[720][2]; let a = 0, b = 720; while (b - a > 1) { const m = (a + b) >> 1; path[m][2] < d ? a = m : b = m; } const k = (d - path[a][2]) / (path[b][2] - path[a][2] || 1); return [lerp(path[a][0], path[b][0], k), lerp(path[a][1], path[b][1], k)]; };
@@ -357,7 +405,7 @@ const Orbit = (() => {
   const path2 = r => `<span class="ltr">${esc((r.route || '').toUpperCase()).trim().split(/\s+/).join(' → ')}</span>`;
   const make = (r, i, delay) => {
     const el = document.createElement('div'), id = rid(r); el.className = 'book'; el.tabIndex = 0; el.setAttribute('role', 'button'); el.dataset.book = id; box.append(el);
-    const h = Math.sin((r.row + r.tab.length * 7) * 91.7) * .5 + .5, b = { id, el, r, html: '', k: i, n: 1, on: true, seed: h, tilt: tilts[i % 12], born: now + delay, p: { x: W / 2, y: (T + B) / 2, z: 0, rx: 0, ry: 0, rz: tilts[i % 12] * 2, s: .15, o: 0, open: 0 }, v: Object.fromEntries(KEYS.map(k => [k, 0])) };
+    const h = Math.sin((r.row + r.tab.length * 7) * 91.7) * .5 + .5, b = { id, el, r, html: '', k: i, n: 1, on: true, fresh: true, seed: h, tilt: tilts[i % 12], born: now + delay, p: { x: W / 2, y: (T + B) / 2, z: 0, rx: 0, ry: 0, rz: tilts[i % 12] * 2, s: .15, o: 0, open: 0 }, v: Object.fromEntries(KEYS.map(k => [k, 0])) };
     books.set(id, b); return b;
   };
   const dress = b => { const h = inner(b.r); if (h !== b.html) { b.el.innerHTML = b.html = h; b.el.setAttribute('aria-label', `${bare(b.r)}، ${who4(b.r)}، ${n(b.r.total)}، ${tierOf(b.r.total).name}`); } b.el.classList.toggle('late', late(b.r)); };
@@ -365,9 +413,11 @@ const Orbit = (() => {
     on = active; box ||= $('#orbit'); $('#desk').hidden = box.hidden = !on; if (!on) { shut(true); hover = null; tipOff(); return; }
     layout(); const list = ring(), L = list.length, a = peek && S.rows.find(r => rid(r) === peek); if (peek && !a) shut(true);
     const keep = new Set(list.map(rid)); let late0 = 0;
-    list.forEach((r, i) => { let b = books.get(rid(r)); if (b?.gone) { b.el.remove(); books.delete(b.id); b = null; } if (!b) b = make(r, i, calm ? 0 : (first ? .25 : .02) + late0++ * .07); b.r = r; b.k = i; b.n = L; b.on = true; dress(b); });
+    list.forEach((r, i) => { let b = books.get(rid(r)); if (b?.gone) { b.el.remove(); books.delete(b.id); b = null; }
+      // a ticket whose new place is on the other side leaves from its own edge and a new one comes in there, so nothing crosses the number
+      if (b && !calm && !laid && !peek && !first && W >= 768 && path.length) { const to = goal({ ...b, k: i, n: L, on: true }); if (b.p.o < .3) { b.fresh = true; b.p.o = 0; } else if (Math.abs(to.x - b.p.x) > W * .4 || Math.abs(to.y - b.p.y) > H * .4) { books.delete(b.id); b.id += '~' + now; b.on = false; b.off = now + i * .04; b.el.removeAttribute('data-book'); b.el.setAttribute('aria-hidden', 'true'); books.set(b.id, b); b = null; } } if (!b) b = make(r, i, calm ? 0 : (first ? .25 : .06) + late0++ * .04); b.r = r; b.k = i; b.n = L; b.on = true; dress(b); });
     if (a) { let b = books.get(peek); if (!b) b = make(a, 0, 0); b.r = a; if (!keep.has(peek)) { b.k = 0; b.n = Math.max(1, L); b.on = false; } dress(b); }
-    books.forEach(b => { if (!keep.has(b.id) && b.id !== peek) b.on = false; }); if (L) first = false;
+    let gone = 0; books.forEach(b => { if (!keep.has(b.id) && b.id !== peek && b.on) { b.on = false; b.off = now + gone++ * .04; } }); if (L) first = false;
     paper(); if (calm) still(); else if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   };
   const goal = (b, i, L) => {
@@ -376,7 +426,7 @@ const Orbit = (() => {
       const s = phone ? Math.max(.52, Math.min(1.75, (B - T - 376) / BH, (W - 34) / 2 / BW)) : Math.min(1.7, H * .56 / BH);
       g.x = phone ? W / 2 - BW * s * .5 : W - Math.max(BW * s * 1.5 + 30, W * .53 - BW * s / 2 - 24); g.y = phone ? T + 22 + BH * s / 2 : (T + B) / 2 - 8; g.z = 120; g.rz = 0; g.rx = -dy * 8; g.ry = (phone ? 6 : 12) + dx * 12; g.s = s / 1.068; g.open = calm || now - focusAt > .65 ? .96 : 0; return g;
     }
-    if (!b.on) { g.x = b.p.x; g.y = H + BH * 1.2; g.rz = b.tilt * 4; g.o = 0; return g; }
+    if (!b.on && now >= (b.off || 0)) { g.x = b.p.x < W / 2 ? -BW * 1.1 : W + BW * 1.1; g.y = b.p.y; g.rz = b.tilt * 1.6; g.s = .78; g.o = 0; return g; }
     if (phone && !laid) {
       // a fanned deck: the next ticket waits on the left, and the last one comes round again
       let k = b.k - deckAt; if (b.n > 4) { k = ((k % b.n) + b.n) % b.n; if (k > b.n / 2) k -= b.n; } const a = Math.abs(k), s = 1 - Math.min(a, 3) * .11;
@@ -387,11 +437,11 @@ const Orbit = (() => {
     } else {
       const [x, y] = at(phase / TAU + b.k / b.n), side = Math.abs(x - W / 2) / (W / 2), mid = 1 - step01(.5, .74, side), low = y > (T + B) / 2, far = b.k % 2;
       // two lanes at each edge, one nearer than the other; on the way across they leave the screen, so the middle stays open
-      g.x = x + Math.sign(x - W / 2) * far * BW * .3 - dx * (far ? 16 : 34) * d; g.y = y + (low ? BH * 1.25 : BH * -.2) * mid - dy * 22 * d + (calm ? 0 : Math.sin(now * .7 + b.k * 1.7) * 5); g.s = far ? .8 : 1; g.z = far ? -50 : 10; g.o = 1 - step01(0, low ? .8 : .45, mid); g.rz = b.tilt * .75 + (calm ? 0 : Math.sin(now * .5 + b.k) * 2);
+      g.x = x + Math.sign(x - W / 2) * far * BW * .3 - dx * (far ? 16 : 34) * d; g.y = y + (low ? BH * 1.25 : BH * -.2) * mid - dy * 22 * d + (calm ? 0 : Math.sin(now * 6.283 / (4 + S0 * 2) + b.k * 1.7) * 6); g.s = far ? .8 : 1; g.z = far ? -50 : 10; g.o = 1 - step01(0, low ? .8 : .45, mid); g.rz = b.tilt * .75 + (calm ? 0 : Math.sin(now * .5 + b.k) * 2);
     }
     if (peek) { const a = Math.atan2(g.y - (T + B) / 2, g.x - W / 2); g.x += Math.cos(a) * W * .62; g.y += Math.sin(a) * H * .62; g.o = 0; return g; }
     const rx = b.p.x - px, ry = b.p.y - py, r = Math.hypot(rx, ry), R = BW * 1.25; if (!laid && hover !== b && r < R && r > 1) { const f = (1 - r / R) * BW * .35; g.x += rx / r * f; g.y += ry / r * f; }
-    if (hover === b) { g.z = 70; g.s *= 1.07; g.rz *= .45; g.open = .06; }
+    if (hover === b) { g.z = 70; g.s *= 1.07; g.rz *= .45; g.open = .06; g.y -= 8; g.rx = clamp((py - b.p.y) / BH, -.6, .6) * -26; g.ry = clamp((px - b.p.x) / BW, -.6, .6) * 26; }
     return g;
   };
   const paint = b => {
@@ -410,10 +460,10 @@ const Orbit = (() => {
     books.forEach(b => {
       if (now < b.born) { paint(b); return; } const p = b.p, v = b.v;
       if (b.gone) { const k = Math.min(1, (now - b.gone.t) / .9), e = k * k * (3 - 2 * k), g = b.gone, q = 1 - e; p.x = q * q * g.x + 2 * q * e * g.cx + e * e * g.tx; p.y = q * q * g.y + 2 * q * e * g.cy + e * e * g.ty; p.s = lerp(g.s, .08, e); p.rz = lerp(0, 330, e); p.open = lerp(g.open, 0, Math.min(1, k * 4)); p.ry = 0; p.o = k > .92 ? (1 - k) / .08 : 1; paint(b); if (k === 1) { b.el.remove(); books.delete(b.id); bump(); } return; }
-      const g = goal(b);
+      const g = goal(b); if (b.fresh) { b.fresh = false; const side = b.k % 2 ? -1 : 1; if (W < 768) { p.x = W / 2 + side * W * .6; p.y = deckY + 20; } else { p.x = g.x + (g.x < W / 2 ? -1 : 1) * BW * 1.3; p.y = g.y + 24; } p.s = .8; }
       if (held?.b === b) { p.x = held.x; p.y = held.y; g.z = 110; g.s = 1.1; g.rz = b.tilt + clamp(held.vx * 2.2, -50, 50); g.ry = clamp(held.vx * 3, -60, 60); g.rx = clamp(-held.vy * 3, -50, 50); g.o = 1; held.vx *= .9; held.vy *= .9; }
       const h = dt / 4; for (let i = 0; i < 4; i++) for (const k of KEYS) { if (held?.b === b && (k === 'x' || k === 'y')) continue; const [st, c] = K[k]; v[k] += (-st * (p[k] - g[k]) - c * v[k]) * h; p[k] += v[k] * h; }
-      paint(b); if (!b.on && b.id !== peek && p.y > H + BH * .7) { b.el.remove(); books.delete(b.id); }
+      paint(b); if (!b.on && b.id !== peek && now >= (b.off || 0) && p.o < .03) { b.el.remove(); books.delete(b.id); }
     });
   };
   const kick = () => books.forEach(b => { b.v.rz += (Math.random() - .5) * 500; b.v.z += 260 + Math.random() * 300; });
@@ -429,6 +479,8 @@ const Orbit = (() => {
     const d = r.date ? age(r.date) : 0, h = `<p class="mute">${r.tab === OWN && memo(r) ? OWN + ' · ' : ''}${esc(who4(r))} · <span class="ltr">${esc(r.date)}</span></p><h2><bdi>${esc(bare(r))}</bdi></h2>${r.tab !== OWN && memo(r) ? `<p><span class="memo">${esc(memo(r))}</span></p>` : ''}<p>${isTicket(r) ? (r.route || '').toUpperCase().split(/\s+/).map(c => esc(CITY[c] || c)).join(' ← ') : esc(r.route)}</p><dl><div><dt>المبلغ</dt><dd>${n(r.total)}</dd></div><div><dt>${r.paid ? 'الحالة' : 'صارلها'}</dt><dd class="${r.paid ? 'good' : late(r) ? 'bad' : ''}">${r.paid ? 'مدفوعة' : count(d, 'يوم', 'يومين', 'أيام', 'يوم').replace(/^0 يوم|^0 أيام/, 'اليوم')}</dd></div>${r.no ? `<div><dt>رقم التذكرة</dt><dd class="ltr no">${esc(r.no)}</dd></div>` : ''}</dl><div class="acts"><button class="${r.paid ? '' : 'go'}" data-a="paybook">${r.paid ? 'رجّعها ما دفع' : 'دفع هاي التذكرة'}</button><button data-a="morebook">انقلها أو اكتب ملاحظة</button></div>`;
     if (h !== wrote) { e.querySelector('.in').innerHTML = wrote = h; e.classList.remove('play'); void e.offsetWidth; e.classList.add('play'); }
   };
+  /** The touch that opens a ticket must not also press the button that appears under the same finger. */
+  let opened = -1e4; addEventListener('click', e => { if (performance.now() - opened < 450 && e.detail) { e.stopPropagation(); e.preventDefault(); } }, true);
   const openBook = r => { if (scrollY > 40) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); peek = rid(r); focusAt = now; hover = null; tipOff(); $('#hits').hidden = $('#shelf').hidden = true; if (find) { find = $('#find').value = ''; animate = false; draw(); } else sync(true); };
   const shut = quiet => { if (!peek) return; peek = null; document.body.classList.remove('focus'); $('#peek').hidden = true; wrote = ''; if (!quiet) sync(true); };
   const next = k => { const L = ring(), i = L.findIndex(r => rid(r) === peek); if (L.length) openBook(L[(i + k + L.length) % L.length]); };
@@ -463,11 +515,11 @@ const Orbit = (() => {
     }, { passive: true });
     const up = e => {
       if (swipe?.id === e.pointerId) {
-        const s = swipe, n = ring().length; swipe = null; deckTo = Math.round(deckAt + clamp(s.v * .07, -1.4, 1.4)); if (n < 5) deckTo = clamp(deckTo, 0, n - 1);
-        if (e.type === 'pointerup' && s.far < 7) { if ((s.b.near || 0) < .5) return openBook(s.b.r); let k = s.b.k - deckAt; if (n > 4) { k = ((k % n) + n) % n; if (k > n / 2) k -= n; } deckTo = Math.round(deckAt + k); } if (calm) { deckAt = deckTo; still(); } return;
+        const s = swipe, n = ring().length; swipe = null; if (s.far > 20) Sound.swoosh(); deckTo = Math.round(deckAt + clamp(s.v * .07, -1.4, 1.4)); if (n < 5) deckTo = clamp(deckTo, 0, n - 1);
+        if (e.type === 'pointerup' && s.far < 7) { if ((s.b.near || 0) < .5) { opened = performance.now(); return openBook(s.b.r); } let k = s.b.k - deckAt; if (n > 4) { k = ((k % n) + n) % n; if (k > n / 2) k -= n; } deckTo = Math.round(deckAt + k); } if (calm) { deckAt = deckTo; still(); } return;
       }
       if (spin?.id === e.pointerId) spin = null; if (held?.id !== e.pointerId) return; const h = held; held = null;
-      if (e.type === 'pointerup' && h.far < 6) { openBook(h.b.r); return; }
+      if (e.type === 'pointerup' && h.far < 6) { opened = performance.now(); openBook(h.b.r); return; } Sound.swoosh();
       h.b.v.x = clamp(h.vx * 60, -4200, 4200); h.b.v.y = clamp(h.vy * 60, -4200, 4200); if (Math.hypot(h.vx, h.vy) > 9 && throws < 3 && $('#toast').hidden) toast(['رمية حلوة', 'ترجع ترجع', 'رميتها، بس الدين بعده'][throws++]);
     };
     for (const k of ['pointerup', 'pointercancel']) addEventListener(k, up); document.addEventListener('mouseleave', () => { px = py = -1e4; hover = null; tipOff(); });
@@ -605,9 +657,9 @@ const draw = soft => {
   const k = S.setup ? 0 : pending().length, [top, body, size = ''] = S.setup ? setup() : V[view][1](), at = $('.who')?.scrollLeft, sky = $('#sky'), hero = $('#hero');
   const fresh = entering; entering = false; if (fresh || animate) quiet = performance.now() + (calm ? 0 : 750);
   sky.className = size;
-  if (top !== shown) { hero.classList.toggle('play', animate || fresh); hero.innerHTML = shown = top; if (animate || fresh) rattle(hero); animate = false; }
-  if (body !== body0) { app.classList.toggle('enter', fresh); app.innerHTML = `<div class="w">${body0 = body}</div>`; roll(app, fresh); }
-  drawNav(k);
+  if (top !== shown) { hero.classList.toggle('play', animate || fresh); if (size === 'home' && !fresh && patchHome(top)) { hero.classList.remove('play', 'swap'); shown = top; } else { hero.classList.toggle('swap', swapping && !fresh); hero.innerHTML = shown = top; if (animate || fresh) rattle(hero); } animate = false; }
+  if (body !== body0) { app.classList.toggle('enter', fresh); app.classList.toggle('swap', swapping && !fresh); app.innerHTML = `<div class="w">${body0 = body}</div>`; roll(app, fresh); }
+  drawNav(k); swapping = false; glide();
   if (view === 'inbox') { const p = $('.pass'); if (p && dealt !== cur) p.classList.add('deal'); dealt = cur; }
   if (view === 'review' && $('.stamp') && !stamped) { bleed(); if (!fresh) $('.stamp').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } stamped = view === 'review' && !!$('.stamp');
   if (size === 'home') { const d = $('.debt'); if (d && !d.classList.contains('in')) bars.observe(d); }
@@ -616,7 +668,7 @@ const draw = soft => {
   if (at != null && $('.who')) $('.who').scrollLeft = at;
 };
 const go = v => { if (v !== view) entering = true; animate = v === 'home' && view !== 'home'; view = v; msg = ''; scrollTo(0, 0); draw(); $('.who [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
-addEventListener('resize', () => { if (S) drawNav(S.setup ? 0 : pending().length); const c = $('#radar'); if (c && Math.abs(c.width / Math.min(2, devicePixelRatio || 1) - c.clientWidth) > 2) scope(); });
+addEventListener('resize', () => { if (S) drawNav(S.setup ? 0 : pending().length); glide(true); const c = $('#radar'); if (c && Math.abs(c.width / Math.min(2, devicePixelRatio || 1) - c.clientWidth) > 2) scope(); });
 addEventListener('scroll', () => { const h = $('#hero'); if (calm) return; const y = view === 'home' ? Math.min(scrollY, innerHeight) : 0; h.style.transform = y ? `translateY(${y * .22}px)` : ''; h.style.opacity = y ? Math.max(0, 1 - y / innerHeight * 1.35) : ''; }, { passive: true });
 
 /** The boarding pass shrinks into the client that was tapped. */
@@ -735,7 +787,7 @@ const rattle = box => {
     const step = () => {
       if (!el.isConnected) return; const next = (at + 1) % 10, d = left > 1 ? 62 : 120, a = up.cloneNode(true), b = lo.cloneNode(true); a.classList.add('mv'); b.classList.add('mv'); set(up, next); set(b, next); b.style.transform = 'rotateX(90deg)'; el.append(a, b);
       a.animate([{ transform: 'none', filter: 'none' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.45)' }], { duration: d, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-        a.remove(); b.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: d, easing: left > 1 ? 'linear' : 'cubic-bezier(.3,1.5,.6,1)', fill: 'forwards' }).onfinish = () => { set(lo, next); b.remove(); at = next; if (--left) step(); };
+        a.remove(); b.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: d, easing: left > 1 ? 'linear' : 'cubic-bezier(.3,1.5,.6,1)', fill: 'forwards' }).onfinish = () => { Sound.click(); set(lo, next); b.remove(); at = next; if (--left) step(); };
       };
     };
     setTimeout(step, i * 45);
@@ -817,7 +869,7 @@ const act = {
     ask(own ? 'لمن هاي التذكرة؟' : 'ملاحظة', own ? whoField(was) : field('note', 'تنكتب بجانب اسم المسافر', was, `maxlength="200" ${was ? '' : 'required'} placeholder="مثلاً: يدفع يوم الخميس"`), 'احفظ', v => { send('setNote', [refs, v.note], () => toast(v.note.trim() ? 'انحفظت الملاحظة' : 'انشالت الملاحظة')); });
   },
   allpaid() { const R = owes(mine()); ask('دفعوا كلهم؟', `<p>${tickets(R.length)} مجموعها ${n(sum(R, 'total'))} راح تصير مدفوعة.</p>`, 'إي، دفعوا', () => { const refs = R.map(ref); R.forEach(r => r.paid = true); draw(); send('setPaidMany', [refs, true], () => toast('انسجلت كلها مدفوعة', () => send('setPaidMany', [refs, false]))); }); },
-  mix() { Orbit.mix(); }, sky() { Film.mode(); }, lay() { Orbit.lay(); }, shelf() { Orbit.shelf(); }, paybook() { Orbit.payBook(); }, morebook() { open = row(peek); openRow(open); }, shutbook() { Orbit.shut(); }, nextbook() { Orbit.next(1); }, prevbook() { Orbit.next(-1); },
+  mix() { Orbit.mix(); }, sky() { Film.mode(); }, sound() { Sound.toggle(); }, lay() { Orbit.lay(); }, shelf() { Orbit.shelf(); }, paybook() { Orbit.payBook(); }, morebook() { open = row(peek); openRow(open); }, shutbook() { Orbit.shut(); }, nextbook() { Orbit.next(1); }, prevbook() { Orbit.next(-1); },
   rowpay() { const r = open; $('#dlg').close(); pay(r); },
   amount() { const C = savable().filter(c => c.tab === tab), pre = C.find(c => c.id === sub) || C[0]; ask('إضافة على ' + esc(tab), (C.length > 1 ? `<label class="fl">لمن<select name="cid" id="d-cid">${C.map(c => `<option value="${esc(c.id)}" ${c === pre ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : '') + `<label class="fl">النوع<select name="kind" id="d-kind">${KINDS.map(k => `<option>${k}</option>`).join('')}</select></label>` + field('name', 'الاسم أو السبب', '', 'required') + field('amt', 'المبلغ بالدينار', '', 'inputmode="numeric" required') + '<p class="small mute">بدون عمولة إلك أو للشريك.</p>', 'أضف', v => { const a = amt(v.amt); if (!a) return false; const c = v.cid || pre.id; send('addAmount', [c, v.kind, v.name, a], () => toast('انضافت على ' + cname(c))); }); },
   settings() {
@@ -842,9 +894,9 @@ const pay = r => {
 document.addEventListener('click', e => {
   if (e.target.id === 'radar') { const o = e.target.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, hit = blips.map(b => [Math.hypot(b.x - x, b.y - y), b]).sort((a, b) => a[0] - b[0])[0]; if (hit && hit[0] < 26) { open = hit[1].r; openRow(open); } return; }
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.a) act[d.a]?.(); else if (d.go) go(d.go); else if (d.only) { only = d.only; Orbit.pick(); } else if (d.hit) { Orbit.openBook(row(d.hit)); } else if (d.pdf) pdf(d.pdf, d.of); else if (d.copy) copyLate(d.copy); else if (d.week) { week = d.week; entering = true; draw(); }
-  else if (d.tab) { if (d.tab !== tab) entering = true; tab = d.tab; sub = d.sub || '*'; q = d.q || ''; week = 'all'; list = d.list || 'due'; view === 'clients' ? draw() : go('clients'); }
-  else if (d.sub) { sub = d.sub; entering = true; draw(); } else if (d.list) { list = d.list; draw(); } else if (d.save) saveTo(d.save); else if (d.edit) editTicket(d.edit);
+  if (d.a) act[d.a]?.(); else if (d.go) go(d.go); else if (d.only) { only = d.only; Orbit.pick(); } else if (d.hit) { Orbit.openBook(row(d.hit)); } else if (d.pdf) pdf(d.pdf, d.of); else if (d.copy) copyLate(d.copy); else if (d.week) { week = d.week; swapping = true; draw(); }
+  else if (d.tab) { if (d.tab !== tab) swapping = true; tab = d.tab; sub = d.sub || '*'; q = d.q || ''; week = 'all'; list = d.list || 'due'; view === 'clients' ? draw() : go('clients'); }
+  else if (d.sub) { sub = d.sub; swapping = true; draw(); } else if (d.list) { list = d.list; draw(); } else if (d.save) saveTo(d.save); else if (d.edit) editTicket(d.edit);
   else if (d.in) { cur = d.in; draw(); } else if (d.day) { day = d.day; draw(); }
   else if (d.row) { open = row(d.row); openRow(open); }
   else if (d.move) { const r = open, was = r.cid, c = d.move; $('#dlg').close(); send('move', [ref(r), c], () => { const now = S.rows.find(x => x.cid === c && (key(r.no) ? key(x.no) === key(r.no) : x.name === r.name && x.total === r.total)); toast('انتقلت إلى ' + cname(c), now && !client(was)?.loose ? () => send('move', [ref(now), was]) : null); if (now?.tab === OWN && !memo(now)) { lastRefs = [ref(now)]; act.note(true); } }); }
