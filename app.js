@@ -132,7 +132,7 @@ const Door = (() => {
   const open = async () => { document.body.classList.remove('shut'); el.hidden = true; el.innerHTML = ''; await after(); };
   const work = async (b, text, fn) => { if (busy) return; busy = true; const t = b.textContent; b.disabled = true; b.textContent = text; try { await fn(); } catch (e) { tell(e.message); } busy = false; b.disabled = false; b.textContent = t; };
   const asks = why => {
-    box('حسابات التذاكر', '', `<form data-door="in">${me}${pass('door-pass', 'كلمة السر', 'current-password')}<button class="go">ادخل</button></form>`, '<button class="txt" data-door="mail">نسيت كلمة السر</button>');
+    box('البرسيم للطيران', '<span class="br-en" dir="ltr">AL-BARSEEM AVIATION</span>', `<form data-door="in">${me}${pass('door-pass', 'كلمة السر', 'current-password')}<button class="go">ادخل</button></form>`, '<button class="txt" data-door="mail">نسيت كلمة السر</button>');
     show(); if (why) tell(why);
   };
   const first = () => { box('أول دخول', 'ادز رابط على إيميل التذاكر، ومنه تختار كلمة السر.', '<button class="go" data-door="mail">دز الرابط</button>'); show(); };
@@ -176,7 +176,7 @@ const inSheet = no => key(no) && S.rows.find(r => key(r.no) === key(no));
 const doubles = () => { const m = new Map(); S.rows.forEach(r => { const k = key(r.no); if (k) m.has(k) ? m.get(k).push(r) : m.set(k, [r]); }); return [...m.values()].filter(a => a.length > 1 && !a.some(r => memo(r).includes('مو مكررة'))); };
 
 // ---------- look ----------
-const TONE = ['#2c6b7c', '#a85b35', '#6b4a86', '#3f6694', '#8f4357', '#4c7463', '#7c6a35', '#4d5a69'];
+const TONE = ['#c8102e'];
 const tone = id => TONE[Math.max(0, S.clients.findIndex(c => c.id === id)) % TONE.length];
 const av = c => !c.loose ? crest(c.name) : `<span class="av" style="--k:${tone(c.id)}" aria-hidden="true">${esc(c.loose ? '؟' : c.name.split(' ').slice(0, 2).map(w => w.replace(/^ال/, '')[0]).join('\u200c'))}</span>`;
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -198,13 +198,29 @@ const flight = r => {
   return `<div class="fl8">${end(c[0])}<div class="ln"><i>${PLANE}</i><span>${back ? 'ذهاب وعودة' : 'ذهاب فقط'}</span></div>${end(c[1])}</div>`;
 };
 /** Decorative bars drawn from the ticket number. */
-const barcode = no => { let x = 0, s = ''; for (const d of (key(no) || '2073410435') + '073241') { const a = 1 + d % 3, b = 1.5 + d % 2; s += `#111317 ${x}px ${x + a}px,#0000 ${x + a}px ${x + a + b}px,`; x += a + b; } return `<span class="code" aria-hidden="true" style="--bars:repeating-linear-gradient(90deg,${s.slice(0, -1)})"></span>`; };
+const barcode = no => { let x = 0, s = ''; for (const d of (key(no) || '2073410435') + '073241') { const a = 1 + d % 3, b = 1.5 + d % 2; s += `#0a0a0a ${x}px ${x + a}px,#0000 ${x + a}px ${x + a + b}px,`; x += a + b; } return `<span class="code" aria-hidden="true" style="--bars:repeating-linear-gradient(90deg,${s.slice(0, -1)})"></span>`; };
 const fig = (l, v, k = '') => `<div><dt>${l}</dt><dd class="${k}">${v}</dd></div>`;
 
 // ---------- screens: each returns [sky part, page part, sky size] ----------
+// ---------- the Al-Barseem clover: five leaves, as many filled as the ticket's tier ----------
+const LEAF = 'M0-42.400C2.500-45 6-46 9.500-45.800C16-45.400 20-40.500 19.900-34.400C19.800-27.500 14-23 10-18C7-14 4.400-11.500 3.200-7.500H-3.200C-4.400-11.500-7-14-10-18C-14-23-19.800-27.500-19.900-34.400C-20-40.500-16-45.400-9.500-45.800C-6-46-2.500-45 0-42.400Z', VEIN = 'M-1.300-8L0-31L1.300-8Z';
+/** The leaves fill from the top one: right, left, lower left, lower right. */
+const LEAVES = [0, 72, 288, 216, 144];
+/** All five leaves are always drawn on the same circle. Colours come from CSS: --leaf for a filled leaf, --rim for the outline of an empty one. */
+const CloverTierIcon = ({ tier = 5 } = {}) => {
+  const k = Math.max(1, Math.min(5, Math.round(tier)));
+  return `<svg class="clover" viewBox="-50 -48 100 96" aria-hidden="true" data-tier="${k}">${LEAVES.map((a, i) => `<g transform="rotate(${a})">${i < k ? `<path class="on" fill-rule="evenodd" d="${LEAF}${VEIN}"/><path class="in" transform="translate(0 -5.500) scale(.76 .82)" d="${LEAF}"/>` : `<path class="off" d="${LEAF}"/><path class="vein" d="${VEIN}"/>`}</g>`).join('')}</svg>`;
+};
+/** The price alone picks the tier. Prices are in dinars, highest first. */
+const TIERS = [
+  { tier: 5, over: 750000, name: 'رويال', en: 'ROYAL' }, { tier: 4, over: 500000, name: 'بزنس', en: 'BUSINESS' }, { tier: 3, over: 250000, name: 'بريميوم', en: 'PREMIUM' },
+  { tier: 2, over: 150000, name: 'ستاندرد', en: 'STANDARD' }, { tier: 1, over: -Infinity, name: 'بيسك', en: 'BASIC' }
+].map(t => ({ ...t, css: 't' + t.tier, leaf: `${t.en} ${t.tier}-LEAF` }));
+const tierOf = price => TIERS.find(t => price > t.over);
+const BRAND = '<b class="br-en">AL-BARSEEM AVIATION</b><b class="br-ar">البرسيم للطيران</b>';
 // ---------- client crests: an aircraft tail fin, each client in its own livery ----------
 const crest = (() => {
-  const PAINT = [['#2f7f92', '#f0dcb4'], ['#b4623a', '#f7e3cf'], ['#77539a', '#ecd9f2'], ['#3f6fa8', '#dbe8f5'], ['#a34a61', '#f6dadd'], ['#c39a4e', '#2a1d0c'], ['#5d7285', '#f1ede4'], ['#8c6a4f', '#f3e2c6']];
+  const PAINT = [['#c8102e', '#fff'], ['#fff', '#c8102e'], ['#0a0a0a', '#c8102e'], ['#fff', '#0a0a0a'], ['#c8102e', '#0a0a0a'], ['#0a0a0a', '#fff'], ['#8c8c8c', '#fff'], ['#5e0817', '#fff']];
   const MARK = [
     a => `<circle cx="60" cy="37" r="13" fill="${a}"/>`,
     a => `<path d="M14 72L92 28M20 92L98 48" stroke="${a}" stroke-width="9"/>`,
@@ -218,7 +234,7 @@ const crest = (() => {
   const made = new Map();
   const draw = i => {
     const [t, a] = PAINT[i % 8], fin = 'M17 76L49 15C51 11.500 54 10 58 10H71C75 10 77 12 76.200 16L64 76Z';
-    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http:/${'/'}www.w3.org/2000/svg" viewBox="0 0 88 88"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#1d2a3a"/><stop offset="1" stop-color="#0a0f17"/></linearGradient><linearGradient id="l" x2="1" y2=".4"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient><clipPath id="f"><path d="${fin}"/></clipPath></defs><path fill="url(#s)" d="M0 0h88v88H0z"/><g clip-path="url(#f)"><path fill="${t}" d="M0 0h88v88H0z"/>${MARK[(i + (i >> 3) * 3) % 8](a)}<path d="M67 8L54.500 78" stroke="#000" stroke-opacity=".32" stroke-width="1.600"/><path fill="url(#l)" d="M0 0h88v88H0z"/></g><path d="M0 79C24 73 60 72 88 76V88H0Z" fill="${t}"/><path d="M0 79C24 73 60 72 88 76" stroke="#fff" stroke-opacity=".3" stroke-width="1.400" fill="none"/></svg>`);
+    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http:/${'/'}www.w3.org/2000/svg" viewBox="0 0 88 88"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#5a5a5a"/><stop offset="1" stop-color="#2a2a2a"/></linearGradient><linearGradient id="l" x2="1" y2=".4"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient><clipPath id="f"><path d="${fin}"/></clipPath></defs><path fill="url(#s)" d="M0 0h88v88H0z"/><g clip-path="url(#f)"><path fill="${t}" d="M0 0h88v88H0z"/>${MARK[(i + (i >> 3) * 3) % 8](a)}<path d="M67 8L54.500 78" stroke="#000" stroke-opacity=".32" stroke-width="1.600"/><path fill="url(#l)" d="M0 0h88v88H0z"/></g><path d="M0 79C24 73 60 72 88 76V88H0Z" fill="${t}"/><path d="M0 79C24 73 60 72 88 76" stroke="#fff" stroke-opacity=".3" stroke-width="1.400" fill="none"/></svg>`);
   };
   /** The place of a name in the sheet picks its livery, so it stays the same on every page. */
   return name => {
@@ -227,29 +243,24 @@ const crest = (() => {
     return `<span class="av fin" style="background-image:url('${made.get(i)}')" aria-hidden="true"></span>`;
   };
 })();
-// ---------- background film: two aircraft over the planet, joined into one loop ----------
-/** The film holds an aircraft, links to the next one, holds it, and links back. Times are in seconds. */
+// ---------- background: one shot of the Al-Barseem jet, by day and by night ----------
 const Film = (() => {
-  const LINKS = [[5.667, 7.833], [13.5, 15.667]], box = $('#film'), v = box.querySelector('video'), c = box.querySelector('canvas'), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
-  const play = () => { if (!quiet && v.src && !document.hidden) v.play().catch(() => {}); };
-  v.addEventListener('playing', () => box.classList.add('on'), { once: true }); document.addEventListener('visibilitychange', () => document.hidden ? v.pause() : play()); addEventListener('pointerdown', () => { if (v.paused) play(); });
+  const box = $('#film'), cam = box.querySelector('.cam'), quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, RAD = Math.PI / 180;
+  /** How high the sun stands over Basra now, in degrees. */
+  const sun = () => { const d = new Date(), n = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, b = 2 * Math.PI * (n - 81) / 365, dec = 23.44 * Math.sin(b) * RAD, eot = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b), h = ((d.getUTCHours() + d.getUTCMinutes() / 60 + eot / 60 - 12) * 15 + 47.8) * RAD; return Math.asin(Math.sin(30.5 * RAD) * Math.sin(dec) + Math.cos(30.5 * RAD) * Math.cos(dec) * Math.cos(h)) / RAD; };
+  const MODES = ['auto', 'day', 'night'], ICONS = { day: '<circle cx="12" cy="12" r="4.300"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>', night: '<path d="M20 14.200A8.300 8.300 0 0 1 9.800 4 8.300 8.300 0 1 0 20 14.200z"/>' };
+  let mode = 'auto', sky = '', busy = false;
+  try { if (MODES.includes(localStorage.sky)) mode = localStorage.sky; } catch (e) {}
+  const wanted = () => mode === 'auto' ? sun() > -1 ? 'day' : 'night' : mode;
+  const button = () => { const b = $('#skybtn'); b.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[sky]}</svg>${mode === 'auto' ? '<small>تلقائي</small>' : ''}`; b.setAttribute('aria-label', 'السما: ' + { auto: 'حسب وقت البصرة', day: 'نهار', night: 'ليل' }[mode]); };
+  /** Photo, tickets and pages change together in one half-second fade. */
+  const dress = soft => { const k = wanted(); if (k === sky) return button(); const set = () => { sky = k; document.documentElement.dataset.sky = k; button(); }; soft && !quiet && document.startViewTransition && !document.hidden ? document.startViewTransition(set) : set(); };
+  dress();
   return {
-    /** The whole film is loaded first, so it can jump and loop on any phone. On the demo page it is a file beside the page; in Google it comes in pieces from the project. */
-    async start() {
-      if (quiet) return;
-      try {
-        let film; if (v.dataset.file) { const a = await fetch(v.dataset.file); if (!a.ok) throw Error('film ' + a.status); film = await a.blob(); }
-        else { let s = ''; for (let i = 1; ; i++) { const p = await call('film', i); if (!p) break; s += p; } if (!s) return; film = new Blob([Uint8Array.from(atob(s), x => x.charCodeAt(0))], { type: 'video/mp4' }); }
-        v.src = URL.createObjectURL(film); play();
-      } catch (e) { console.warn(e); }
-    },
-    /** Paid or saved: the aircraft on screen leaves now and the next one arrives. The last picture fades over the jump. */
-    go() {
-      if (quiet || v.paused || v.readyState < 2) return; const t = v.currentTime; if (LINKS.some(([a, b]) => t > a - .15 && t < b)) return;
-      c.width = 640; c.height = 360; c.getContext('2d').drawImage(v, 0, 0, 640, 360); c.style.opacity = 1; const to = (t < LINKS[0][0] ? LINKS[0] : LINKS[1])[0] - .05; v.currentTime = to;
-      v.addEventListener('seeked', () => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = () => { c.style.opacity = 0; }, { once: true });
-    },
-    drift(x, y) { box.style.setProperty('--mx', (x * -26).toFixed(1) + 'px'); box.style.setProperty('--my', (y * -14).toFixed(1) + 'px'); }
+    start() { setInterval(() => dress(true), 60000); document.addEventListener('visibilitychange', () => document.hidden || dress(true)); },
+    mode() { mode = MODES[(MODES.indexOf(mode) + 1) % 3]; try { localStorage.sky = mode; } catch (e) {} dress(true); toast({ auto: 'السما حسب وقت البصرة', day: 'نهار', night: 'ليل' }[mode]); },
+    /** Paid or saved: the camera moves in on the jet and back. */
+    go() { if (quiet || busy) return; busy = true; cam.animate([{ transform: 'none' }, { transform: 'scale(1.07) translateY(1.5%)', offset: .4 }, { transform: 'none' }], { duration: 1900, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => { busy = false; }; }
   };
 })();
 const topCity = tk => { const m = {}; tk.forEach(r => new Set((r.route || '').toUpperCase().split(/\s+/)).forEach(c => { if (c !== 'BSR' && CITY[c]) m[CITY[c]] = (m[CITY[c]] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1])[0]?.[0] || '—'; };
@@ -263,41 +274,50 @@ const weeks = d => { const k = Math.floor(d / 7); return count(k, 'أسبوع', 
 /** Saturday that opens the week of a day. */
 const weekStart = d => shift(d, -((new Date(d + 'T12:00').getDay() + 1) % 7));
 /** The number on airport flap tiles. */
-const flap = v => `<span class="flaps" dir="ltr" role="text" aria-label="${n(v)}">${[...n(v)].map(c => c === ',' ? '<u>,</u>' : `<i>${c}</i>`).join('')}</span>`;
+const flap = v => `<span class="flaps" dir="ltr" role="text" aria-label="${n(v)}">${[...n(v)].map(c => c === ',' ? '<u>,</u>' : `<i data-d="${c}"><s class="up">${c}</s><s class="lo">${c}</s></i>`).join('')}</span>`;
 const letters = s => s.replace(/\(.*/, '').split(' ').slice(0, 2).map(w => w.replace(/^ال/, '')[0]).join('\u200c');
 const avTab = t => crest(t);
 
 let animate = true;
+const spot = r => esc(isTicket(r) ? goesTo(r) : r.route.split(' ')[0]);
+/** A tier as a boarding pass. A tap shows only its unpaid tickets above. */
+const tierCard = (t, rows) => {
+  const R = rows.filter(r => tierOf(r.total) === t), due = owes(R).length;
+  return `<button class="tcard ${t.css}" data-only="${t.css}" aria-pressed="${only === t.css}" ${due ? '' : 'disabled'} aria-label="${t.name}، ${tickets(R.length)}، ${n(sum(R, 'total'))}"><span class="tb"><span class="tm">${CloverTierIcon(t)}<span>${BRAND}</span></span><span class="tl"><b>${t.leaf}</b><span dir="rtl">${n(sum(R, 'total'))}</span></span><span class="ts"><b>${R.length}</b><small>تذكرة</small>${stripes(String(t.tier).repeat(9))}</span></span></button>`;
+};
+/** The two aircraft of the fleet: tiers 1 to 4 fly on the airliner, tier 5 on the private jet. */
+const fleet = rows => {
+  const top = rows.filter(r => tierOf(r.total).tier === 5), rest = rows.filter(r => tierOf(r.total).tier < 5), line = R => `<span>${R.length ? tickets(R.length) : 'ماكو تذاكر'}</span><b>${n(sum(R, 'total'))}</b>`;
+  return `<div class="fleet"><figure class="ac"><div class="pic"><img class="day" src="sky-day.webp" alt="" loading="lazy" decoding="async"><img class="night" src="sky-night.webp" alt="" loading="lazy" decoding="async"></div><figcaption><h3>الرحلات العادية</h3><p>${line(rest)}</p></figcaption></figure><figure class="ac vip"><div class="pic">${CloverTierIcon({ tier: 5 })}</div><figcaption><h3>الرحلات الخاصة VIP</h3><p>${line(top)}</p></figcaption></figure></div>`;
+};
 const home = () => {
   const p = pending().length, un = owes(S.rows), F = un.filter(inOnly), old = F.filter(late), debt = sum(F, 'total'), tk = S.rows.filter(isTicket), list = tabs().map(t => { const u = owes(S.rows.filter(r => r.tab === t)); return { t, due: sum(u, 'total'), old: sum(u.filter(late), 'total') }; }).filter(x => x.due).sort((a, b) => b.due - a.due), max = Math.max(1, ...list.map(x => x.due));
   const dbl = doubles(), loose = S.clients.find(c => c.loose), lk = loose ? S.rows.filter(r => r.cid === loose.id).length : 0;
   const bk = S.backup && Math.floor((Date.now() - new Date(S.backup.at)) / 864e5);
   const note = (bk >= 2 ? `<div class="miss"><span>النسخة الاحتياطية واگفة من ${count(bk, 'يوم', 'يومين', 'أيام', 'يوم')}</span><button data-a="backup">خذ نسخة هسه</button></div>` : '') + (lk ? `<div class="miss"><span>${tickets(lk)} بحساب ${esc(loose.tab)} وما محدد تابعة لمن</span><button data-tab="${esc(loose.tab)}" data-sub="${esc(loose.id)}">حددها</button></div>` : '') + dbl.map(a => `<div class="miss"><span><b><bdi>${esc(bare(a[0]))}</bdi></b> مسجلة ${count(a.length, 'مرة', 'مرتين', 'مرات', 'مرة')} عند ${esc([...new Set(a.map(r => r.tab))].join(' و'))}<br><span class="small mute ltr">${esc(a[0].no)}</span></span><button data-tab="${esc(a[0].tab)}" data-q="${esc(a[0].no)}" data-list="${a.every(r => r.paid) ? 'paid' : 'due'}">شوفها</button></div>`).join('');
-  const chip = (k, l, m, c = '') => m ? `<button data-only="${esc(k)}" aria-pressed="${k === only}">${c === 'face' ? avTab(k) : c ? `<i style="background:${c}"></i>` : ''}${l} <small>${m}</small></button>` : '', L = ring();
-  const words = only === '*' || only === 'late' ? 'الناس' : esc(only), more = un.length ? `${L.length < F.length && !find ? `<span class="wide">هنا أقدم ${L.length} من ${F.length}. </span>` : ''}${old.length ? (old.length === F.length ? `كلها عبرت الأسبوعين` : `${tickets(old.length)} عبرت الأسبوعين`) : 'ماكو شي عابر أسبوعين'}` : 'كل التذاكر مدفوعة.';
-  return [`<div class="say"><h1>${un.length ? `<span class="l1"><span>${only === 'late' ? 'متأخر عند' : 'إلك عند'}</span> <button class="turn" data-a="mix" aria-label="اخلط التذاكر">${L[0] ? mini(L[0]) : ''}</button> <span>${words}</span></span><span class="title${debt >= 1e7 ? ' long' : ''}">${flap(debt)}</span>` : '<span class="title">كلهم دافعين</span>'}</h1><p class="lede">${more}</p><div class="cta">${p ? `<button class="go" data-go="inbox">سجّل ${p} جديدة</button>` : ''}${un.length ? `<button data-a="lay">${laid ? 'دوّرها' : 'افرشها'}</button>` : ''}</div><div class="picks">${chip('*', 'الكل', un.length)}${chip('late', 'متأخرة', un.filter(late).length, '#bd4e3e')}${tabs().map((t, i) => [t, un.filter(r => r.tab === t).length, i]).sort((a, b) => b[1] - a[1]).map(([t, m, i]) => chip(t, esc(t), m, 'face')).join('')}</div></div>`,
+  const chip = (k, l, m, c = '') => m ? `<button data-only="${esc(k)}" aria-pressed="${k === only}">${c === 'face' ? avTab(k) : c === 'leaf' ? CloverTierIcon(TIERS.find(t => t.css === k)) : c ? `<i style="background:${c}"></i>` : ''}${l} <small>${m}</small></button>` : '', L = ring();
+  const words = only === '*' || only === 'late' || TIERS.some(t => t.css === only) ? 'الناس' : esc(only), more = un.length ? `${L.length < F.length && !find ? `<span class="wide">هنا أقدم ${L.length} من ${F.length}. </span>` : ''}${old.length ? (old.length === F.length ? `كلها عبرت الأسبوعين` : `${tickets(old.length)} عبرت الأسبوعين`) : 'ماكو شي عابر أسبوعين'}` : 'كل التذاكر مدفوعة.';
+  return [`<div class="say"><h1>${un.length ? `<span class="over"><button class="turn" data-a="mix" aria-label="اخلط التذاكر">${JET}<span>${L[0] ? spot(L[0]) : ''}</span></button><span class="cur" dir="rtl">د.ع</span></span><span class="l1">${only === 'late' ? 'متأخر عند' : 'إلك عند'} ${words}</span><span class="title${debt >= 1e7 ? ' long' : ''} count">${flap(debt)}<span class="cur" dir="rtl">د.ع</span></span>` : '<span class="title">كلهم دافعين</span>'}</h1><p class="lede">${more}</p><div class="cta">${p ? `<button class="go" data-go="inbox">سجّل ${p} جديدة</button>` : ''}${un.length ? `<button data-a="lay">${laid ? 'دوّرها' : 'افرشها'}</button>` : ''}</div><div class="picks">${chip('*', 'الكل', un.length)}${chip('late', 'متأخرة', un.filter(late).length, '#c8102e')}${TIERS.filter(t => t.css === only).map(t => chip(t.css, t.name, F.length, 'leaf')).join('')}${tabs().map((t, i) => [t, un.filter(r => r.tab === t).length, i]).sort((a, b) => b[1] - a[1]).map(([t, m, i]) => chip(t, esc(t), m, 'face')).join('')}</div>${un.length ? '<div class="deck"></div>' : ''}</div>`,
   `<div class="board"><div class="panel wide"><dl class="figs f4">${fig('المبيعات', n(sum(tk, 'total')))}${fig(myShare(), n(sum(tk, 'fare') * S.terms.mine))}${fig('التذاكر', tk.length)}${fig('أكثر وجهة', topCity(tk))}</dl></div>
 <div class="panel"><h2>منو عليه فلوس</h2><p class="key small mute"><span><i class="old"></i>عبرت الأسبوعين</span><span><i></i>أقل من أسبوعين</span></p><div class="debt">${list.map(x => `<button data-tab="${esc(x.t)}">${avTab(x.t)}<b>${esc(x.t)}</b><b>${n(x.due)}</b><span class="bar"><i class="old" style="width:${x.old / max * 100}%"></i><i style="width:${(x.due - x.old) / max * 100}%"></i></span></button>`).join('') || '<p class="okbox">كلهم دافعين.</p>'}</div></div>
-<div class="panel ${note ? 'first' : ''}"><h2>${note ? 'يحتاج انتباهك' : 'كل شي مرتب'}</h2>${note || '<p class="mute">ماكو تذاكر مكررة أو بدون زبون.</p>'}<div class="acts" style="margin-top:16px"><button data-go="statement">طابق كشف الشركة</button><a class="small" style="color:var(--link);text-underline-offset:4px" href="${esc(S.url)}" target="_blank" rel="noopener">افتح الشيت</a><button class="txt small" data-a="settings">الإعدادات</button></div></div></div>`, 'home'];
+<div class="panel ${note ? 'first' : ''}"><h2>${note ? 'يحتاج انتباهك' : 'كل شي مرتب'}</h2>${note || '<p class="mute">ماكو تذاكر مكررة أو بدون زبون.</p>'}<div class="acts" style="margin-top:16px"><button data-go="statement">طابق كشف الشركة</button><a class="small" style="color:var(--link);text-underline-offset:4px" href="${esc(S.url)}" target="_blank" rel="noopener">افتح الشيت</a><button class="txt small" data-a="settings">الإعدادات</button></div></div>
+<div class="panel full"><h2>درجات التذاكر</h2><p class="small mute">حسب السعر. دوس على درجة وتطلعلك تذاكرها اللي ما مدفوعة.</p><div class="tiers">${TIERS.map(t => tierCard(t, tk)).join('')}</div></div>
+<div class="panel full"><h2>الأسطول</h2>${fleet(tk)}</div></div>`, 'home'];
 };
 
 // ---------- flight ticket card ----------
-/** The price alone picks the tier and the colour. Prices are in dinars. */
-const TIERS = [[200000, 't1', 'عادية'], [400000, 't2', 'متوسطة'], [1000000, 't3', 'إصدار متقدم'], [Infinity, 't4', 'بريميوم']];
-const tierOf = price => { const [, css, name] = TIERS.find(t => price <= t[0]); return { css, name }; };
 /** The booking class alone picks the text under the barcode. It never touches the colour. */
 const classLabel = cls => !cls ? '' : cls.length > 1 ? cls.split('/').map(c => (c === 'J' ? 'FIRST • ' : 'STANDARD • ') + c).join(' / ') : (cls === 'J' ? 'FIRST CLASS • ' : 'STANDARD CLASS • ') + cls;
 const AIRPORT = { BSR: 'BASRA INTL', BGW: 'BAGHDAD INTL', EBL: 'ERBIL INTL', NJF: 'NAJAF INTL', ISU: 'SULAYMANIYAH', KIK: 'KIRKUK INTL', OSM: 'MOSUL INTL', XNH: 'NASIRIYAH', IST: 'ISTANBUL', SAW: 'SABIHA GOKCEN', ESB: 'ESENBOGA', AYT: 'ANTALYA', DXB: 'DUBAI INTL', SHJ: 'SHARJAH INTL', AUH: 'ZAYED INTL', DOH: 'HAMAD INTL', KWI: 'KUWAIT INTL', BAH: 'BAHRAIN INTL', MCT: 'MUSCAT INTL', JED: 'KING ABDULAZIZ', MED: 'MADINAH', RUH: 'KING KHALID', BEY: 'BEIRUT RHI', DAM: 'DAMASCUS INTL', AMM: 'QUEEN ALIA', CAI: 'CAIRO INTL', IKA: 'IMAM KHOMEINI', THR: 'MEHRABAD', MHD: 'MASHHAD INTL', TBS: 'TBILISI INTL', GYD: 'BAKU', DEL: 'DELHI INTL', BOM: 'MUMBAI INTL', KUL: 'KUALA LUMPUR', CAN: 'GUANGZHOU', FRA: 'FRANKFURT', CPH: 'COPENHAGEN', MSQ: 'MINSK', SVO: 'SHEREMETYEVO', VKO: 'VNUKOVO' };
 /** Where the ticket goes: the far end of a return trip, or the last airport. */
 const goesTo = r => { const p = (r.route || '').toUpperCase().split(/\s+/).filter(Boolean); return p.length > 2 && p[0] === p.at(-1) ? p[Math.floor(p.length / 2)] : p.at(-1) || '—'; };
 const JET = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12c0-.9-1-1.500-2.300-1.500h-4.900L9.600 3H7.700l2.500 7.500H5.700L4 8.300H2.500L3.600 12l-1.100 3.700H4l1.700-2.200h4.500L7.700 21h1.900l5.200-7.500h4.900C21 13.500 22 12.900 22 12z"/></svg>';
-const GEM = '<svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M6.500 1h11L23 7.500 12 19.500 1 7.500z"/></svg>';
 /** Bars from the ticket number, so each ticket has its own. */
 const stripes = no => { let x = 0, s = ''; for (const c of (key(no) || '2073410435') + '0732414') { const a = 1 + c % 3, b = 1 + (+c + 1) % 3; s += `M${x} 0h${a}v10h-${a}z`; x += a + b; } return `<svg class="tc-bars" viewBox="0 0 ${x - 1} 10" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="${s}"/></svg>`; };
 const ageText = r => { const d = r.date ? age(r.date) : -1; return r.paid ? ['دفع', 'ok'] : late(r) ? [weeks(d), 'late'] : d >= 7 ? ['أسبوع', ''] : [d > 0 ? count(d, 'يوم', 'يومين', 'أيام', 'يوم') : d ? 'ما دفع' : 'اليوم', '']; };
 const cover = r => {
   const t = tierOf(r.total), fly = isTicket(r), to = goesTo(r), [old, how] = ageText(r), cls = fly ? r.cls || '' : '', [first, ...rest] = bare(r).split(' ');
-  return `<span class="cv ${t.css}"><span class="tc-top"><b class="${fly ? '' : 'ar'}">${esc(fly ? to : r.route)}</b>${fly ? JET : ''}${cls ? `<span class="tc-cls">${t.css === 't4' ? GEM : ''}<i>CLASS </i>${esc(cls)}</span>` : ''}</span>${fly ? `<span class="tc-air">${esc(AIRPORT[to] || CITY[to] || 'AIRPORT')}<i> • ${esc(to)}</i></span>` : ''}<span class="tc-tags"><u class="tier">${t.name}</u><u class="${how}">${old}</u></span><span class="tc-who"><bdi>${esc(first || 'بدون اسم')}${rest.length ? `<i> ${esc(rest.join(' '))}</i>` : ''}</bdi><bdi>${esc(who4(r))}</bdi></span><span class="tc-price"><strong>${n(r.total)}</strong><em>د.ع</em></span>${stripes(r.no)}<span class="tc-cap">${esc(classLabel(cls) || r.no || '')}</span></span>`;
+  return `<span class="cv ${t.css}"><span class="tc-top"><b class="${fly ? '' : 'ar'}">${esc(fly ? to : r.route)}</b>${fly ? JET : ''}${cls ? `<span class="tc-cls"><i>CLASS </i>${esc(cls)}</span>` : ''}</span>${fly ? `<span class="tc-air">${esc(AIRPORT[to] || CITY[to] || 'AIRPORT')}<i> • ${esc(to)}</i></span>` : ''}<span class="tc-leaf">${CloverTierIcon(t)}<span class="tc-tags"><b>${t.en}<i> ${t.tier}-LEAF</i></b><u class="${how}">${old}</u></span></span><span class="tc-who"><bdi>${esc(first || 'بدون اسم')}${rest.length ? `<i> ${esc(rest.join(' '))}</i>` : ''}</bdi><bdi>${esc(who4(r))}</bdi></span><span class="tc-price"><strong>${n(r.total)}</strong><em>د.ع</em></span>${stripes(r.no)}<span class="tc-cap">${esc(classLabel(cls) || r.no || '')}</span></span>`;
 };
 const mini = r => `<span class="mini ${tierOf(r.total).css}"><b>${esc(isTicket(r) ? goesTo(r) : r.route.split(' ')[0])}</b></span>`;
 // ---------- tickets in orbit: every unpaid ticket is a 3D card round the number ----------
@@ -311,24 +331,24 @@ const who4 = r => { if (r.tab === OWN) return memo(r) || OWN; const c = client(r
 
 let only = '*', find = '', peek = null, laid = false;
 const justPaid = [];
-const inOnly = r => only === '*' || (only === 'late' ? late(r) : r.tab === only);
+const inOnly = r => only === '*' || (only === 'late' ? late(r) : /^t[1-5]$/.test(only) ? tierOf(r.total).css === only : r.tab === only);
 const hay = r => plain([r.name, r.no, r.route, ...(r.route || '').toUpperCase().split(' ').map(c => CITY[c] || ''), r.tab, cname(r.cid)].join(' '));
 const hits = () => { const Q = plain(find.trim()); return Q ? S.rows.filter(r => hay(r).includes(Q)).sort((a, b) => a.paid - b.paid || a.date.localeCompare(b.date)) : []; };
-const ring = () => { const a = find.trim() ? hits() : owes(S.rows).filter(inOnly).sort((a, b) => a.date.localeCompare(b.date)); return a.slice(0, innerWidth < 760 ? 9 : 12); };
+const ring = () => { const a = find.trim() ? hits() : owes(S.rows).filter(inOnly).sort((a, b) => a.date.localeCompare(b.date)); return a.slice(0, innerWidth < 768 ? 11 : 12); };
 
 const Orbit = (() => {
   const K = { x: [120, 17], y: [120, 17], z: [140, 20], rx: [160, 18], ry: [160, 18], rz: [120, 15], s: [170, 21], o: [90, 19], open: [110, 20] }, KEYS = Object.keys(K), TAU = Math.PI * 2;
   const TILT = [-16, 12, -8, 15, -13, 9, -18, 11, -6, 17, -12, 7], books = new Map();
-  let box, W = 0, H = 0, T = 0, B = 0, sayB = 0, BW = 150, BH = 199, path = [], on = false, running = false, last = 0, now = 0, phase = 0, phaseV = 0, mx = .5, my = .5, px = -1e4, py = -1e4, hover = null, held = null, spin = null, focusAt = 0, throws = 0, fx = 0, fy = 0, first = true, tilts = [...TILT], beat = 0;
+  let box, W = 0, H = 0, T = 0, B = 0, sayB = 0, BW = 150, BH = 199, path = [], on = false, running = false, last = 0, now = 0, phase = 0, phaseV = 0, mx = .5, my = .5, px = -1e4, py = -1e4, hover = null, held = null, spin = null, focusAt = 0, throws = 0, fx = 0, fy = 0, first = true, tilts = [...TILT], beat = 0, deckAt = 0, deckTo = 0, deckY = 0, swipe = null;
   const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), step01 = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
   /** A rounded rectangle, walked by length so the booklets keep equal gaps. */
   const layout = () => {
     if (!box || !box.clientWidth) return; W = box.clientWidth; H = box.clientHeight; const top = box.getBoundingClientRect().top, nav = $('#nav'), fixed = getComputedStyle(nav).position === 'fixed';
-    T = $('#desk .bar1').getBoundingClientRect().bottom - top; B = H - (fixed ? nav.offsetHeight : 0); 
-    BW = W < 760 ? Math.min(W * .305, 134, (B - T) * .19) : Math.min(clamp(W * .132, 122, 230), (B - T) * .25); BH = BW * 1.477; const sky = $('#sky'); sky.style.setProperty('--w', BW + 'px'); sky.classList.toggle('sm', BW < 150);
-    const say = $('.say'); sayB = say ? say.getBoundingClientRect().bottom - top : T + 200;
-    const few = Math.ceil(ring().length / 3), tall = laid && W < 760 ? sayB + few * (BH * .9 + 16) + 96 : 0; sky.style.minHeight = tall > innerHeight ? Math.round(tall) + 'px' : '';
-    const rx = W < 760 ? W * .5 + BW * .27 : W * .42, ry = (B - T) / 2 - BH * .3, cy = (T + B) / 2, P = []; let L = 0;
+    T = $('#desk .bar1').getBoundingClientRect().bottom - top; B = (W < 768 && !laid ? Math.min(H, innerHeight) : H) - (fixed ? nav.offsetHeight : 0); 
+    BW = W < 768 ? laid ? Math.min(W * .305, 134) : Math.min(W * .345, 168) : Math.min(clamp(W * .132, 122, 230), (B - T) * .25); BH = BW * 1.477; const sky = $('#sky'); sky.style.setProperty('--w', BW + 'px'); sky.classList.toggle('sm', BW < 150);
+    const say = $('.say'), slot = $('.deck'); sayB = say ? say.getBoundingClientRect().bottom - top : T + 200; if (slot?.offsetHeight) { const d = slot.getBoundingClientRect(); deckY = d.top - top + d.height / 2; }
+    const few = Math.ceil(ring().length / 3), tall = laid && W < 768 ? sayB + few * (BH * .9 + 16) + 96 : 0; sky.style.minHeight = tall > innerHeight ? Math.round(tall) + 'px' : '';
+    const rx = W / 2 - BW * .6, hi = T + BH * .6, lo = B + BH * .05, ry = (lo - hi) / 2, cy = (lo + hi) / 2, P = []; let L = 0;
     for (let i = 0; i <= 720; i++) { const a = i / 720 * TAU - Math.PI / 2, c = Math.cos(a), s = Math.sin(a), x = W / 2 + Math.sign(c) * Math.sqrt(Math.abs(c)) * rx, y = cy + Math.sign(s) * Math.sqrt(Math.abs(s)) * ry; if (i) L += Math.hypot(x - P[i - 1][0], y - P[i - 1][1]); P.push([x, y, L]); }
     path = P; if (calm) still();
   };
@@ -351,18 +371,23 @@ const Orbit = (() => {
     paper(); if (calm) still(); else if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
   };
   const goal = (b, i, L) => {
-    const S0 = b.seed, d = .6 + S0 * .8, dx = mx - .5, dy = my - .5, g = { x: 0, y: 0, z: 0, rx: -dy * 16, ry: dx * 22, rz: b.tilt, s: 1, o: 1, open: 0 }, phone = W < 760;
+    const S0 = b.seed, d = .6 + S0 * .8, dx = mx - .5, dy = my - .5, g = { x: 0, y: 0, z: 0, rx: -dy * 16, ry: dx * 22, rz: b.tilt, s: 1, o: 1, open: 0 }, phone = W < 768;
     if (peek === b.id) {
-      const s = phone ? Math.min(1.75, (B - T - 376) / BH, (W - 34) / 2 / BW) : Math.min(1.7, H * .56 / BH);
+      const s = phone ? Math.max(.52, Math.min(1.75, (B - T - 376) / BH, (W - 34) / 2 / BW)) : Math.min(1.7, H * .56 / BH);
       g.x = phone ? W / 2 - BW * s * .5 : W - Math.max(BW * s * 1.5 + 30, W * .53 - BW * s / 2 - 24); g.y = phone ? T + 22 + BH * s / 2 : (T + B) / 2 - 8; g.z = 120; g.rz = 0; g.rx = -dy * 8; g.ry = (phone ? 6 : 12) + dx * 12; g.s = s / 1.068; g.open = calm || now - focusAt > .65 ? .96 : 0; return g;
     }
     if (!b.on) { g.x = b.p.x; g.y = H + BH * 1.2; g.rz = b.tilt * 4; g.o = 0; return g; }
-    if (laid) {
+    if (phone && !laid) {
+      // a fanned deck: the next ticket waits on the left, and the last one comes round again
+      let k = b.k - deckAt; if (b.n > 4) { k = ((k % b.n) + b.n) % b.n; if (k > b.n / 2) k -= b.n; } const a = Math.abs(k), s = 1 - Math.min(a, 3) * .11;
+      g.x = W / 2 - Math.sign(k) * Math.pow(a, .82) * BW * .66; g.y = deckY + Math.pow(a, 1.6) * 7 - (a < .5 && !calm ? Math.sin(now * 1.1) * 2 : 0); g.z = 60 - a * 45; g.s = s; g.rz = -k * 6.5; g.rx = 0; g.ry = clamp(k * 9, -20, 20); g.o = clamp(2.9 - a, 0, 1); b.near = a;
+    } else if (laid) {
       const cols = Math.min(b.n, phone ? 3 : 6), rows = Math.ceil(b.n / cols), top = sayB + 14, room = B - top - 14, s = clamp(Math.min((room / rows - 14) / BH, ((W - 24) / cols - 14) / BW, 1.05), .3, 1.05), cw = BW * s + (phone ? 12 : 22), ch = Math.min(BH * s + 22, room / rows), q = b.k % cols, r = Math.floor(b.k / cols), inRow = Math.min(cols, b.n - r * cols);
       g.x = W / 2 - (q - (inRow - 1) / 2) * cw - dx * 12 * d; g.y = top + room / 2 + (r - (rows - 1) / 2) * ch - dy * 8 * d; g.s = s; g.rz = b.tilt * .12;
     } else {
-      const [x, y] = at(phase / TAU + b.k / b.n), up = y < (T + B) / 2 ? 1 - step01(W * (phone ? .16 : .19), W * (phone ? .4 : .35), Math.abs(x - W / 2)) : 0, dn = y > (T + B) / 2 ? 1 - step01(W * .16, W * .36, Math.abs(x - W / 2)) : 0;
-      g.x = x - dx * 38 * d; g.y = y - up * (BH * .85 + T * .85) + dn * BH * (phone ? .12 : .2) - dy * 26 * d + (calm ? 0 : Math.sin(now * .7 + b.k * 1.7) * 5); g.s = 1 - up * .25; g.rz += calm ? 0 : Math.sin(now * .5 + b.k) * 2;
+      const [x, y] = at(phase / TAU + b.k / b.n), side = Math.abs(x - W / 2) / (W / 2), mid = 1 - step01(.5, .74, side), low = y > (T + B) / 2, far = b.k % 2;
+      // two lanes at each edge, one nearer than the other; on the way across they leave the screen, so the middle stays open
+      g.x = x + Math.sign(x - W / 2) * far * BW * .3 - dx * (far ? 16 : 34) * d; g.y = y + (low ? BH * 1.25 : BH * -.2) * mid - dy * 22 * d + (calm ? 0 : Math.sin(now * .7 + b.k * 1.7) * 5); g.s = far ? .8 : 1; g.z = far ? -50 : 10; g.o = 1 - step01(0, low ? .8 : .45, mid); g.rz = b.tilt * .75 + (calm ? 0 : Math.sin(now * .5 + b.k) * 2);
     }
     if (peek) { const a = Math.atan2(g.y - (T + B) / 2, g.x - W / 2); g.x += Math.cos(a) * W * .62; g.y += Math.sin(a) * H * .62; g.o = 0; return g; }
     const rx = b.p.x - px, ry = b.p.y - py, r = Math.hypot(rx, ry), R = BW * 1.25; if (!laid && hover !== b && r < R && r > 1) { const f = (1 - r / R) * BW * .35; g.x += rx / r * f; g.y += ry / r * f; }
@@ -371,7 +396,7 @@ const Orbit = (() => {
   };
   const paint = b => {
     const p = b.p, el = b.el, z = p.z; el.style.transform = `translate3d(${(p.x - BW / 2).toFixed(2)}px,${(p.y - BH / 2).toFixed(2)}px,${z.toFixed(1)}px) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg) rotateY(${p.ry.toFixed(2)}deg) scale(${Math.max(.01, p.s).toFixed(4)})`;
-    el.style.opacity = clamp(p.o, 0, 1).toFixed(3); el.style.zIndex = Math.round(z * 10) + (b === held?.b ? 3000 : b.id === peek ? 2500 : b.gone ? 2000 : 50 - b.k); el.classList.toggle('ajar', p.open > .012); el.style.setProperty('--open', Math.max(0, p.open).toFixed(4));
+    el.style.opacity = clamp(p.o, 0, 1).toFixed(3); el.style.zIndex = Math.round(z * 10) + (b === held?.b ? 3000 : b.id === peek ? 2500 : b.gone ? 2000 : W < 768 && !laid ? 900 - Math.round((b.near || 0) * 100) : b.k % 2 ? 20 - b.k : 50 - b.k); el.classList.toggle('front1', W < 768 && !laid && !peek && b.near < .5); el.classList.toggle('ajar', p.open > .012); el.style.setProperty('--open', Math.max(0, p.open).toFixed(4));
     el.style.pointerEvents = p.o < .5 || b.gone || (peek && peek !== b.id) ? 'none' : 'auto';
   };
   const still = () => { if (!on || !path.length) return; now = 1e6; books.forEach(b => { if (!b.on && b.id !== peek) { b.el.remove(); books.delete(b.id); return; } Object.assign(b.p, goal(b)); paint(b); }); };
@@ -379,7 +404,8 @@ const Orbit = (() => {
     if (!on) { running = false; books.forEach(b => b.el.remove()); books.clear(); return; } requestAnimationFrame(loop);
     if (document.hidden || scrollY > H || !path.length) { last = ms; return; } const gap = last ? ms - last : 16; last = ms; const dt = Math.min(.033, gap / 1000); now += dt;
     if (!spin && !held && !peek && !laid) phase += .035 * dt; phase += phaseV; phaseV *= Math.pow(.93, dt * 60); if (!matchMedia('(hover:hover)').matches) { mx = .5 + Math.sin(now * .5) * .24; my = .5 + Math.cos(now * .37) * .16; }
-    fx += (mx - .5 - fx) * Math.min(1, dt * 2.5); fy += (my - .5 - fy) * Math.min(1, dt * 2.5); Film.drift(fx, fy);
+    fx += (mx - .5 - fx) * Math.min(1, dt * 2.5); fy += (my - .5 - fy) * Math.min(1, dt * 2.5);
+    if (!swipe) deckAt += (deckTo - deckAt) * Math.min(1, dt * 9);
     if (now - beat > 2.6) { beat = now; flip(); }
     books.forEach(b => {
       if (now < b.born) { paint(b); return; } const p = b.p, v = b.v;
@@ -393,7 +419,7 @@ const Orbit = (() => {
   const kick = () => books.forEach(b => { b.v.rz += (Math.random() - .5) * 500; b.v.z += 260 + Math.random() * 300; });
   let shown = 0;
   /** The small passport in the headline turns to the next ticket. */
-  const flip = () => { const e = $('.say .turn'), L = ring(); if (!e || !L.length || calm) return; shown = (shown + 1) % L.length; const m = mini(L[shown]); e.animate([{ transform: 'rotate(-9deg) rotateY(0)' }, { transform: 'rotate(-9deg) rotateY(90deg)' }], { duration: 220, easing: 'ease-in' }).onfinish = () => { e.innerHTML = m; e.animate([{ transform: 'rotate(-9deg) rotateY(-90deg)' }, { transform: 'rotate(-9deg) rotateY(0)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }; };
+  const flip = () => { const e = $('.say .turn'), L = ring(); if (!e || !L.length || calm) return; shown = (shown + 1) % L.length; const s = e.querySelector('span'), t = spot(L[shown]); if (s.innerHTML === t) return; s.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], { duration: 160, easing: 'ease-in' }).onfinish = () => { s.innerHTML = t; s.animate([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' }); }; };
   const bump = () => { if (!calm) $('#paidpill')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: .35 }, { transform: 'scale(1)' }], { duration: 480, easing: 'ease-out' }); };
   // ---------- the open passport and its panel ----------
   let wrote = '', shelf0 = '';
@@ -423,18 +449,23 @@ const Orbit = (() => {
     new ResizeObserver(() => { if (on) layout(); }).observe(sky);
     sky.addEventListener('pointerdown', e => {
       if (!on || e.button) return; const el = e.target.closest('.book'), o = box.getBoundingClientRect();
-      if (el) { const b = books.get(el.dataset.book); if (!b) return; if (peek) return; held = { b, id: e.pointerId, x: b.p.x, y: b.p.y, ox: b.p.x - (e.clientX - o.left), oy: b.p.y - (e.clientY - o.top), sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, vx: 0, vy: 0, far: 0 }; el.setPointerCapture(e.pointerId); tipOff(); e.preventDefault(); el.focus({ preventScroll: true }); return; }
+      if (el) { const b = books.get(el.dataset.book); if (!b) return; if (peek) return; if (W < 768 && !laid) { swipe = { id: e.pointerId, b, x: e.clientX, y: e.clientY, lx: e.clientX, v: 0, from: deckAt, far: 0 }; el.setPointerCapture(e.pointerId); return; } held = { b, id: e.pointerId, x: b.p.x, y: b.p.y, ox: b.p.x - (e.clientX - o.left), oy: b.p.y - (e.clientY - o.top), sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, vx: 0, vy: 0, far: 0 }; el.setPointerCapture(e.pointerId); tipOff(); e.preventDefault(); el.focus({ preventScroll: true }); return; }
       if (e.target.closest('button,a,input,#peek .in,#hits,#shelf')) return; $('#hits').hidden = $('#shelf').hidden = true;
       if (peek) { shut(); return; } spin = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     addEventListener('pointermove', e => {
       if (!on) return; const o = box.getBoundingClientRect(); if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth; my = clamp((e.clientY - o.top) / H, 0, 1); px = e.clientX - o.left; py = e.clientY - o.top; }
+      if (swipe?.id === e.pointerId) { const n = ring().length; swipe.v = lerp(swipe.v, e.clientX - swipe.lx, .5); swipe.lx = e.clientX; swipe.far = Math.max(swipe.far, Math.hypot(e.clientX - swipe.x, e.clientY - swipe.y)); deckAt = swipe.from + (e.clientX - swipe.x) / (BW * .72); if (n < 5) deckAt = clamp(deckAt, -.35, n - .65); if (calm) still(); return; }
       if (held?.id === e.pointerId) { const dx = e.clientX - held.lx, dy = e.clientY - held.ly; held.lx = e.clientX; held.ly = e.clientY; held.vx = lerp(held.vx, dx, .45); held.vy = lerp(held.vy, dy, .45); held.far = Math.max(held.far, Math.hypot(e.clientX - held.sx, e.clientY - held.sy)); held.x = e.clientX - o.left + held.ox; held.y = e.clientY - o.top + held.oy; return; }
       if (spin?.id === e.pointerId) { const dx = e.clientX - spin.x, dy = e.clientY - spin.y; spin.x = e.clientX; spin.y = e.clientY; const s = (px - W / 2 || 1), k = e.pointerType === 'mouse' ? ((spin.y - o.top > (T + B) / 2 ? -dx : dx) + (s > 0 ? dy : -dy)) : -dx; phaseV = lerp(phaseV, k * .0016, .5); return; }
       if (e.pointerType !== 'mouse') return; const el = e.target.closest?.('.book'), b = el && !peek ? books.get(el.dataset.book) : null; hover = b || null; tip.hidden = !b;
-      if (b) { tip.innerHTML = `<bdi>${esc(bare(b.r))}</bdi> · ${esc(who4(b.r))}`; tip.style.transform = `translate(${clamp(e.clientX, 110, innerWidth - 110)}px,${e.clientY + 26}px) translateX(-50%)`; }
+      if (b && W >= 768) { tip.innerHTML = `<bdi>${esc(bare(b.r))}</bdi> · ${esc(who4(b.r))}`; tip.style.transform = `translate(${clamp(e.clientX, 110, innerWidth - 110)}px,${e.clientY + 26}px) translateX(-50%)`; }
     }, { passive: true });
     const up = e => {
+      if (swipe?.id === e.pointerId) {
+        const s = swipe, n = ring().length; swipe = null; deckTo = Math.round(deckAt + clamp(s.v * .07, -1.4, 1.4)); if (n < 5) deckTo = clamp(deckTo, 0, n - 1);
+        if (e.type === 'pointerup' && s.far < 7) { if ((s.b.near || 0) < .5) return openBook(s.b.r); let k = s.b.k - deckAt; if (n > 4) { k = ((k % n) + n) % n; if (k > n / 2) k -= n; } deckTo = Math.round(deckAt + k); } if (calm) { deckAt = deckTo; still(); } return;
+      }
       if (spin?.id === e.pointerId) spin = null; if (held?.id !== e.pointerId) return; const h = held; held = null;
       if (e.type === 'pointerup' && h.far < 6) { openBook(h.b.r); return; }
       h.b.v.x = clamp(h.vx * 60, -4200, 4200); h.b.v.y = clamp(h.vy * 60, -4200, 4200); if (Math.hypot(h.vx, h.vy) > 9 && throws < 3 && $('#toast').hidden) toast(['رمية حلوة', 'ترجع ترجع', 'رميتها، بس الدين بعده'][throws++]);
@@ -445,7 +476,7 @@ const Orbit = (() => {
     inp.addEventListener('keydown', e => { const L = [...document.querySelectorAll('#hits button')], i = L.findIndex(b => b.classList.contains('sel')); if (/Arrow(Up|Down)/.test(e.key) && L.length) { e.preventDefault(); L[i]?.classList.remove('sel'); L[(i + (e.key === 'ArrowDown' ? 1 : -1) + L.length) % L.length].classList.add('sel'); } if (e.key === 'Enter' && L[i]) { e.preventDefault(); inp.blur(); L[i].click(); } if (e.key === 'Escape') { e.stopPropagation(); inp.value = find = ''; $('#hits').hidden = true; inp.blur(); sync(true); } });
     document.addEventListener('keydown', e => { if (!on || $('#dlg').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; const el = e.target.closest?.('.book'); if (el && !peek && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBook(books.get(el.dataset.book).r); } else if (e.key === '/' || e.code === 'Slash') { e.preventDefault(); inp.focus(); } else if (peek && e.key === 'Escape') shut(); else if (peek && e.key === 'ArrowLeft') next(1); else if (peek && e.key === 'ArrowRight') next(-1); });
   };
-  return { start, sync, shut, next, payBook, openBook, layout, lay() { laid = !laid; document.body.classList.toggle('laid', laid); $('#shelf').hidden = $('#hits').hidden = true; animate = true; draw(); kick(); }, mix() { tilts = tilts.map(() => (Math.random() - .5) * 40); books.forEach((b, i) => { b.tilt = (Math.random() - .5) * 40; b.v.x += (Math.random() - .5) * 2600; b.v.y += (Math.random() - .5) * 2200; b.v.rz += (Math.random() - .5) * 900; }); phase += Math.random() * TAU; toast('انخلطت'); if (calm) still(); }, shelf() { const e = $('#shelf'); $('#hits').hidden = true; e.hidden = !e.hidden; if (!e.hidden) shelfList(); }, pick() { find = ''; $('#find').value = ''; if (peek) shut(true); animate = true; draw(); } };
+  return { start, sync, shut, next, payBook, openBook, layout, lay() { laid = !laid; document.body.classList.toggle('laid', laid); $('#shelf').hidden = $('#hits').hidden = true; animate = true; draw(); kick(); }, mix() { tilts = tilts.map(() => (Math.random() - .5) * 40); books.forEach((b, i) => { b.tilt = (Math.random() - .5) * 40; b.v.x += (Math.random() - .5) * 2600; b.v.y += (Math.random() - .5) * 2200; b.v.rz += (Math.random() - .5) * 900; }); phase += Math.random() * TAU; toast('انخلطت'); if (calm) still(); }, shelf() { const e = $('#shelf'); $('#hits').hidden = true; e.hidden = !e.hidden; if (!e.hidden) shelfList(); }, pick() { deckAt = deckTo = 0; find = ''; $('#find').value = ''; if (peek) shut(true); animate = true; draw(); if (scrollY > H * .5) setTimeout(() => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }), 550); } };
 })();
 const inbox = () => {
   const G = groups(), i = Math.max(0, G.findIndex(g => g.k === cur)), g = G[i]; cur = g?.k;
@@ -453,7 +484,7 @@ const inbox = () => {
   if (!g) return ['<h1>خلصت كلها</h1>', `<div class="stackv" style="max-width:640px"><p class="okbox">${reading ? esc(reading) : 'أي تذكرة توصل بالإيميل تطلع هنا.'}</p><div class="acts"><button class="go" data-go="review">راجع تذاكر اليوم</button></div>${extra}</div>`, 'low'];
   const t = g.t, one = t[0], fare = sum(t, 'fare'), total = sum(t, 'total'), dup = t.map(p => inSheet(p.no)).filter(Boolean), swap = t.some(p => p.swap), missing = t.some(p => !p.total);
   return [`<div class="top" style="align-items:center"><h1>${t.length > 1 ? 'حجز جديد' : 'تذكرة جديدة'}</h1><div class="pager"><button data-a="prev" aria-label="السابقة" ${i ? '' : 'disabled'}>${PREV}</button><span>${i + 1} من ${G.length}</span><button data-a="next" aria-label="التالية" ${i < G.length - 1 ? '' : 'disabled'}>${NEXT}</button></div></div>`,
-  `<div class="two"><div class="stackv"><div class="pass"><div class="l"><div class="strip"><span>حجز <b class="ltr">${esc(one.pnr || '—')}</b></span><span class="ltr">${esc(one.date)}</span></div>${flight(one.route)}<div class="ppl">${t.map(p => `<div><span><b><bdi>${esc(p.name || 'بدون اسم')}</bdi></b>${p.kind ? ` <span class="small mute">${esc(p.kind)}</span>` : ''}<br><span class="small mute ltr">${esc(p.no)}</span></span><span style="text-align:end">${p.total ? n(p.total) : '<span class="bad">بدون سعر</span>'}<br><button class="txt small" data-edit="${esc(p.f)}" style="min-height:0;padding:0">عدّل</button></span></div>`).join('')}</div></div>
+  `<div class="two"><div class="stackv"><div class="pass ${tierOf(total / t.length).css}"><div class="l"><div class="strip"><span>حجز <b class="ltr">${esc(one.pnr || '—')}</b></span><span class="ltr">${esc(one.date)}</span></div><div class="brow">${CloverTierIcon(tierOf(total / t.length))}<span>${BRAND}<span class="br-t">${tierOf(total / t.length).leaf}</span></span></div>${flight(one.route)}<div class="ppl">${t.map(p => `<div><span><b><bdi>${esc(p.name || 'بدون اسم')}</bdi></b>${p.kind ? ` <span class="small mute">${esc(p.kind)}</span>` : ''}<br><span class="small mute ltr">${esc(p.no)}</span></span><span style="text-align:end">${p.total ? n(p.total) : '<span class="bad">بدون سعر</span>'}<br><button class="txt small" data-edit="${esc(p.f)}" style="min-height:0;padding:0">عدّل</button></span></div>`).join('')}</div></div>
 <div class="r"><div class="p"><span class="lb">السعر على الزبون</span><b>${n(total)}</b></div><div><span class="lb">${myShare()}</span><b>${n(fare * S.terms.mine)}</b></div>${barcode(one.no)}</div></div>
 ${dup.length ? `<p class="warn">مسجلة أصلاً عند <b>${esc(cname(dup[0].cid))}</b> بتاريخ ${dup[0].date}.</p>` : ''}${swap ? `<p class="warn">هذي تذكرة تبديل. ${missing ? 'ما بيها مبلغ: اكتبه، أو دوس «مو إلنا» إذا ما تنحسب.' : 'المبلغ هو الفرق المكتوب بالتذكرة، تأكد منه قبل ما تحفظ.'}</p>` : missing ? '<p class="warn">السعر ما انقرأ، اكتبه من «عدّل».</p>' : ''}
 <div><h2>${t.length > 1 ? `لمن هذا الحجز؟ <span class="mute" style="font-size:18px">${tickets(t.length)}</span>` : 'لمن هاي التذكرة؟'}</h2><div class="big">${savable().map((c, i) => `<button data-save="${esc(c.id)}" style="--k:${tone(c.id)}">${av(c)}<span>${esc(c.name)}</span>${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`).join('')}</div></div>
@@ -478,7 +509,7 @@ const subName = () => sub === '*' ? tab : tab === OWN ? sub.slice(2) : cname(sub
 const mine = () => S.rows.filter(r => r.tab === tab && (sub === '*' || (tab === OWN ? memo(r) === sub.slice(2) : r.cid === sub)) && (week === 'all' || (r.date && weekStart(r.date) === (week === 'this' ? weekStart(S.today) : shift(weekStart(S.today), -7)))));
 const seats = rows => {
   const a = [...rows].sort((a, b) => a.date.localeCompare(b.date) || a.row - b.row);
-  return a.map((r, i) => `<button class="seat ${r.paid ? 'p' : late(r) ? 'u late' : 'u'}" style="--i:${Math.min(i, 40)}" data-row="${esc(r.tab)}|${r.row}" aria-label="${esc(bare(r))}، ${n(r.total)}، ${r.paid ? 'دفع' : 'ما دفع'}">${Math.round(r.total / 1000)}</button>`).join('');
+  return a.map((r, i) => `<button class="seat ${r.paid ? 'p' : late(r) ? 'u late' : 'u'}" style="--i:${Math.min(i, 40)}" data-row="${esc(r.tab)}|${r.row}" aria-label="${esc(bare(r))}، ${n(r.total)}، ${r.paid ? 'دفع' : 'ما دفع'}"><b>${Math.round(r.total / 1000)}</b><small>${r.paid ? 'مدفوعة ✓' : 'ألف د.ع'}</small>${CloverTierIcon(tierOf(r.total))}</button>`).join('');
 };
 const clients = () => {
   if (!tabs().includes(tab)) { tab = tabs()[0]; sub = '*'; }
@@ -489,9 +520,9 @@ const clients = () => {
 <div class="chips">${[['all', 'كل الأسابيع'], ['this', 'هذا الأسبوع'], ['last', 'الأسبوع الفات']].map(([k, l]) => `<button data-week="${k}" aria-pressed="${k === week}">${l}</button>`).join('')}</div>
 ${old.length ? `<div class="alarm"><span class="dot"></span><span><b>${tickets(old.length)} عبرت الأسبوعين</b><br><span class="small">مجموعها ${n(sum(old, 'total'))}</span></span><button data-pdf="late">نزّلها PDF</button></div>` : ''}
 <div class="cabin">${seats(M)}</div>
-<p class="key small mute mid"><span><i class="red"></i>ما دفع</span><span><i class="red blink"></i>عبر أسبوعين</span><span><i class="ok"></i>دفع</span></p>
+<p class="key small mute mid"><span><i class="red"></i>عبرت أسبوعين</span><span>ورق البرسيم = درجة التذكرة</span></p>
 <div class="split"><button data-list="due" aria-pressed="${list === 'due'}" class="d"><span>ما دفعوا</span><b>${n(sum(un, 'total'))}</b><small>${un.length ? tickets(un.length) : 'ماكو'}</small></button><button data-list="paid" aria-pressed="${list === 'paid'}" class="p"><span>دفعوا</span><b>${n(sum(paid, 'total'))}</b><small>${paid.length ? tickets(paid.length) : 'ماكو'}</small></button></div>
-<div class="acts" style="margin-block:14px 6px"><button class="go" data-pdf="${list}" ${(list === 'due' ? un : paid).length ? '' : 'disabled'}>${list === 'due' ? 'نزّل PDF ما دفعوا' : 'نزّل PDF دفعوا'}</button>${list === 'due' && un.length ? '<button data-a="allpaid">دفعوا كلهم</button>' : ''}<button data-a="amount">أضف غرامة أو دين</button></div>
+<div class="acts" style="margin-block:14px 6px"><button data-pdf="all" ${M.length ? '' : 'disabled'}>كشف حساب PDF</button><button class="go" data-pdf="${list}" ${(list === 'due' ? un : paid).length ? '' : 'disabled'}>${list === 'due' ? 'نزّل PDF ما دفعوا' : 'نزّل PDF دفعوا'}</button>${list === 'due' && un.length ? '<button data-a="allpaid">دفعوا كلهم</button>' : ''}<button data-a="amount">أضف غرامة أو دين</button></div>
 <input id="q" type="search" aria-label="بحث" placeholder="${tab === OWN ? 'ابحث باسم المسافر أو الشخص أو رقم التذكرة' : 'ابحث باسم المسافر أو رقم التذكرة'}" value="${esc(q)}" style="margin-block:6px 4px">${L.map(tkRow).join('') || `<p class="mute" style="padding-block:14px">${list === 'due' ? 'ماكو أحد ما دافع.' : 'ماكو أحد دافع بعد.'}</p>`}`, 'low'];
 };
 
@@ -508,16 +539,17 @@ const scope = () => {
   const c = $('#radar'); if (!c || c.clientWidth < 80) return; const w = c.clientWidth, s = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); c.width = w * s; c.height = w * s;
   const T = tabs(), R = w / 2 - 16, m = w / 2, TAU = Math.PI * 2, far = a => a < LATE ? 1 - (a - 7) / 7 * .34 : Math.max(.13, .61 - (a - LATE) / 21 * .5);
   blips = S.rows.filter(r => !r.paid && r.date && age(r.date) >= 7).map(r => { const i = T.indexOf(r.tab), h = ((r.row * 61.8) % 100) / 100, a = (i + .1 + h * .8) / T.length * TAU - Math.PI / 2, d = R * far(age(r.date)); return { r, a, x: m + Math.cos(a) * d, y: m + Math.sin(a) * d, hot: late(r) }; });
+  const ink = i => { const v = getComputedStyle(document.documentElement).getPropertyValue('--n' + i).trim().split(/\s+/).join(','); return a => `rgba(${v},${a})`; }; let N0, N1, N3, tone = '';
   const paint = t => {
-    if (!c.isConnected) return; const sw = calm ? -1 : t / 1000 * 1.15 % TAU; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, w, w);
-    const bg = g.createRadialGradient(m, m, 0, m, m, R); bg.addColorStop(0, '#33130d'); bg.addColorStop(.6, '#140d10'); bg.addColorStop(.62, '#0b1119'); bg.addColorStop(1, '#070b12'); g.fillStyle = bg; g.beginPath(); g.arc(m, m, R, 0, 7); g.fill();
-    if (g.createConicGradient && !calm) { const k = g.createConicGradient(sw, m, m); k.addColorStop(0, '#8fbfe600'); k.addColorStop(.7, '#8fbfe600'); k.addColorStop(.999, '#8fbfe64a'); k.addColorStop(1, '#8fbfe600'); g.fillStyle = k; g.beginPath(); g.arc(m, m, R, 0, 7); g.fill(); }
-    [1, .81, .61, .44, .28].forEach((k, i) => { g.strokeStyle = i === 2 ? '#bd4e3e' : '#ffffff24'; g.lineWidth = i === 2 ? 1.8 : 1; g.beginPath(); g.arc(m, m, R * k, 0, 7); g.stroke(); });
+    if (!c.isConnected) return; if (tone !== document.documentElement.dataset.sky) { tone = document.documentElement.dataset.sky; [N0, N1, N3] = [0, 1, 3].map(ink); } const sw = calm ? -1 : t / 1000 * 1.15 % TAU; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, w, w);
+    const bg = g.createRadialGradient(m, m, 0, m, m, R); bg.addColorStop(0, '#3d0713'); bg.addColorStop(.6, N1(1)); bg.addColorStop(.62, N3(1)); bg.addColorStop(1, N0(1)); g.fillStyle = bg; g.beginPath(); g.arc(m, m, R, 0, 7); g.fill();
+    if (g.createConicGradient && !calm) { const k = g.createConicGradient(sw, m, m); k.addColorStop(0, '#ffffff00'); k.addColorStop(.7, '#ffffff00'); k.addColorStop(.999, '#ffffff4a'); k.addColorStop(1, '#ffffff00'); g.fillStyle = k; g.beginPath(); g.arc(m, m, R, 0, 7); g.fill(); }
+    [1, .81, .61, .44, .28].forEach((k, i) => { g.strokeStyle = i === 2 ? '#c8102e' : '#ffffff24'; g.lineWidth = i === 2 ? 1.8 : 1; g.beginPath(); g.arc(m, m, R * k, 0, 7); g.stroke(); });
     g.lineWidth = 1; g.strokeStyle = '#ffffff24'; T.forEach((_, i) => { const a = i / T.length * TAU - Math.PI / 2; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.cos(a) * R, m + Math.sin(a) * R); g.stroke(); });
     for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, q = i % 6 ? 5 : 11; g.strokeStyle = '#ffffff40'; g.beginPath(); g.moveTo(m + Math.cos(a) * R, m + Math.sin(a) * R); g.lineTo(m + Math.cos(a) * (R + q), m + Math.sin(a) * (R + q)); g.stroke(); }
-    if (!calm) { g.strokeStyle = '#bcdcf5'; g.lineWidth = 2; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.cos(sw) * R, m + Math.sin(sw) * R); g.stroke(); }
-    blips.forEach(b => { const since = calm ? 9 : ((sw - b.a) % TAU + TAU * 2) % TAU / 1.15, f = calm ? 1 : .5 + .5 * Math.exp(-since * .8), k = (b.hot ? .9 : .66) * (1 + .5 * Math.exp(-since * 7)); if (b.hot && since < 1) { g.strokeStyle = `rgba(255,74,61,${1 - since})`; g.lineWidth = 1.6; g.beginPath(); g.arc(b.x, b.y, 8 + since * 22, 0, 7); g.stroke(); } g.save(); g.globalAlpha = f; g.fillStyle = b.hot ? '#e07a68' : '#d8b37a'; g.beginPath(); g.arc(b.x, b.y, 7.5 * k, 0, 7); g.fill(); g.restore(); });
-    g.font = '500 16px UI,Tahoma,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; T.forEach((l, i) => { const a = (i + .5) / T.length * TAU - Math.PI / 2, x = m + Math.cos(a) * R * .82, y = m + Math.sin(a) * R * .82; g.lineWidth = 6; g.strokeStyle = '#070b12e0'; g.strokeText(l, x, y); g.fillStyle = '#f4f4f0'; g.fillText(l, x, y); });
+    if (!calm) { g.strokeStyle = '#ffffff'; g.lineWidth = 2; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.cos(sw) * R, m + Math.sin(sw) * R); g.stroke(); }
+    blips.forEach(b => { const since = calm ? 9 : ((sw - b.a) % TAU + TAU * 2) % TAU / 1.15, f = calm ? 1 : .5 + .5 * Math.exp(-since * .8), k = (b.hot ? .9 : .66) * (1 + .5 * Math.exp(-since * 7)); if (b.hot && since < 1) { g.strokeStyle = `rgba(200,16,46,${1 - since})`; g.lineWidth = 1.6; g.beginPath(); g.arc(b.x, b.y, 8 + since * 22, 0, 7); g.stroke(); } g.save(); g.globalAlpha = f; g.fillStyle = b.hot ? '#e8193c' : '#ffffff'; g.beginPath(); g.arc(b.x, b.y, 7.5 * k, 0, 7); g.fill(); g.restore(); });
+    g.font = '500 16px UI,Tahoma,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; T.forEach((l, i) => { const a = (i + .5) / T.length * TAU - Math.PI / 2, x = m + Math.cos(a) * R * .82, y = m + Math.sin(a) * R * .82; g.lineWidth = 6; g.strokeStyle = N0(.88); g.strokeText(l, x, y); g.fillStyle = '#fff'; g.fillText(l, x, y); });
     if (!calm) requestAnimationFrame(paint);
   };
   paint(performance.now());
@@ -618,40 +650,74 @@ document.addEventListener('keydown', e => {
 
 
 // ---------- PDF of a list ----------
-/** The pages are drawn on canvas, so the browser shapes the Arabic, then wrapped in a PDF. */
-const sheetPdf = async (title, who, rows, showAge) => {
-  await document.fonts.ready; const W = 1240, H = 1754, X = 80, PER = 27, pages = [], total = sum(rows, 'total'), person = r => r.tab === OWN ? memo(r) : r.sub, withSub = rows.some(r => person(r) && person(r) !== who);
-  const heads = ['#', 'المسافر', ...(withSub ? [rows[0].tab === OWN ? 'لمن' : 'تابعة لـ'] : []), 'رقم التذكرة', 'المسار', 'التاريخ', ...(showAge ? ['صارلها'] : []), 'المبلغ'];
-  const line = (r, k) => [k + 1, bare(r), ...(withSub ? [person(r) || '—'] : []), r.no || r.route, r.no ? r.route.toUpperCase().split(' ').join('-') : '—', r.date, ...(showAge ? [(r.date ? age(r.date) : 0) + ' يوم'] : []), n(r.total)];
-  const body = rows.map(line), ruler = document.createElement('canvas').getContext('2d'), GAP = 26; let Z = 23, wide;
-  /* Every column is as wide as its longest text. The type shrinks until the row fits, and only the name may be cut. */
-  do { Z--; const m = (t, w) => { ruler.font = `${w} ${Z}px UI,Tahoma,sans-serif`; return ruler.measureText(String(t)).width; }; wide = heads.map((h, i) => Math.ceil(body.reduce((a, v) => Math.max(a, m(v[i], i === heads.length - 1 ? 700 : 400)), m(h, 700))) + GAP); } while (Z > 17 && wide.reduce((a, b) => a + b, 0) > W - 2 * X);
-  wide[1] += W - 2 * X - wide.reduce((a, b) => a + b, 0); const cols = heads.map((h, i) => [h, wide[i]]);
-  for (let p = 0, N = Math.max(1, Math.ceil(rows.length / PER)); p < N; p++) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), F = (z, w = 400) => { g.font = `${w} ${z}px UI,Tahoma,sans-serif`; }; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#0c121b'; g.fillRect(0, 0, W, 190); g.fillStyle = '#d8b37a'; g.fillRect(0, 190, W, 10); g.direction = 'rtl'; g.textBaseline = 'middle'; g.textAlign = 'right';
-    g.fillStyle = '#fff'; F(46, 700); g.fillText(who, W - X, 78); F(28); g.fillStyle = '#d8b37a'; g.fillText(title, W - X, 138); g.textAlign = 'left'; g.fillStyle = '#fff'; F(24); g.fillText('تاريخ الكشف ' + S.today, X, 78); g.fillText(`صفحة ${p + 1} من ${N}`, X, 138);
-    let y = 256; const cell = (t, i, x, ltr) => { const w = cols[i][1]; g.direction = ltr ? 'ltr' : 'rtl'; let s = String(t); while (i === 1 && s.length > 3 && g.measureText(s).width > w - 14) s = s.slice(0, -2) + '…'; if (i === cols.length - 1) { g.textAlign = 'left'; g.fillText(s, x - w, y); } else { g.textAlign = 'right'; g.fillText(s, x, y); } };
-    F(Z, 700); g.fillStyle = '#5d6470'; let x = W - X; cols.forEach((q, i) => { cell(q[0], i, x); x -= q[1]; }); y += 30; g.fillStyle = '#0c121b'; g.fillRect(X, y, W - 2 * X, 3); y += 30;
-    rows.slice(p * PER, p * PER + PER).forEach((r, k) => {
-      if (k % 2) { g.fillStyle = '#f4f5f7'; g.fillRect(X - 14, y - 23, W - 2 * X + 28, 46); }
-      const d = r.date ? age(r.date) : 0, v = body[p * PER + k]; x = W - X;
-      v.forEach((t, i) => { const end = i === v.length - 1, a = showAge && i === v.length - 2; F(Z, end ? 700 : 400); g.fillStyle = a && d >= LATE ? '#c4271b' : '#0c121b'; cell(t, i, x, /^[\x20-\x7e]+$/.test(String(t))); x -= cols[i][1]; }); y += 46;
-    });
-    if (p === N - 1) { y += 14; g.fillStyle = '#0c121b'; g.fillRect(X - 14, y - 16, W - 2 * X + 28, 78); g.direction = 'rtl'; g.fillStyle = '#fff'; g.textAlign = 'right'; F(28, 700); g.fillText(`المجموع: ${tickets(rows.length)}`, W - X, y + 24); g.textAlign = 'left'; g.fillStyle = '#d8b37a'; F(34, 700); g.fillText(n(total) + ' دينار', X, y + 24); }
-    pages.push(await new Promise(ok => c.toBlob(async b => ok(new Uint8Array(await b.arrayBuffer())), 'image/jpeg', .9)));
-  }
+/** One JPEG for every page. */
+const wrapPdf = (pages, W, H) => {
   const parts = [], off = [], enc = new TextEncoder(); let len = 0; const add = v => { const b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); len += b.length; }, obj = (i, ...v) => { off[i] = len; add(`${i} 0 obj\n`); v.forEach(add); add('\nendobj\n'); };
   add('%PDF-1.4\n'); const ids = pages.map((_, i) => 3 + i * 3); obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${ids.map(i => i + ' 0 R').join(' ')}]>>`);
   pages.forEach((b, i) => { const k = ids[i], s = 'q 595 0 0 842 0 0 cm /I Do Q'; obj(k, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${k + 1} 0 R/Resources<</XObject<</I ${k + 2} 0 R>>>>>>`); obj(k + 1, `<</Length ${s.length}>>stream\n${s}\nendstream`); obj(k + 2, `<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`, b, '\nendstream'); });
   const at = len, m = 3 + pages.length * 3; add(`xref\n0 ${m}\n0000000000 65535 f \n` + Array.from({ length: m - 1 }, (_, i) => String(off[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer<</Size ${m}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);
   return new Blob(parts, { type: 'application/pdf' });
 };
+const way = t => { const c = t.trim().toUpperCase().split(/[\s-]+/), v = c.map(x => CITY[x] || x); return c.length === 3 && c[0] === c[2] ? `${v[0]} ⇄ ${v[1]}` : v.join(' ← '); };
+let letter;
+/** The office's own letterhead and its typeface, loaded only when a PDF is made. */
+const letterhead = () => letter ||= (async () => {
+  const img = new Image(); img.src = 'lib/letter.png'; await img.decode();
+  const U = { arabic: 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC', latin: 'U+0000-00FF,U+2000-206F' };
+  await Promise.all(Object.keys(U).flatMap(k => [400, 700].map(async w => document.fonts.add(await new FontFace('Cairo', `url(lib/cairo-${k}-${w}.woff2)`, { weight: String(w), unicodeRange: U[k] }).load()))));
+  return img;
+})().catch(e => { letter = null; throw e; });
+/** Every section starts on its own sheet and opens another one when it is full. Drawn on canvas, so the browser shapes the Arabic. */
+const paperPdf = async (who, rows, sections, closing) => {
+  const paper = await letterhead(), W = 1240, H = 1754, Q = 1.5, X = 96, R = W - X, TOP = 232, END = 1592, ROW = 46, INK = '#111', RED = '#c8102e', SOFT = '#5c5c5c', pages = [];
+  const person = r => r.tab === OWN ? memo(r) : r.sub, names = [...new Set(rows.map(person).filter(Boolean))], many = names.length > 1;
+  const label = r => r.no ? bare(r) : [bare(r), r.tab === OWN ? '' : memo(r)].filter(Boolean).join('، '), day = d => d ? d.split('-').reverse().map(Number).join('/') : '—', short = d => d ? d.split('-').slice(1).reverse().map(Number).join('/') : '—';
+  let c, g, y; const F = (z, w = 400) => { g.font = `${w} ${z}px Cairo,UI,Tahoma,sans-serif`; }, latin = t => /^[\x20-\x7e]+$/.test(String(t));
+  const put = (t, x, at = 'right', color = INK) => { g.direction = latin(t) ? 'ltr' : 'rtl'; g.textAlign = at; g.fillStyle = color; g.fillText(String(t), x, y); }, rule = (h, color, at = y) => { g.fillStyle = color; g.fillRect(X, at, R - X, h); };
+  const sheet = () => { c = document.createElement('canvas'); c.width = W * Q; c.height = H * Q; g = c.getContext('2d'); g.scale(Q, Q); g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.drawImage(paper, 0, 0, W, H); pages.push(c); y = TOP; };
+  const dates = rows.map(r => r.date).filter(Boolean).sort(), span = dates.length ? `من ${day(dates[0])} إلى ${day(dates.at(-1))}` : '';
+  for (const { title, list, color, showAge, tick } of sections) {
+    const total = n(sum(list, 'total')), heads = ['#', 'التاريخ', 'الاسم', ...(many ? ['لمن'] : []), 'الرحلة', 'رقم التذكرة', ...(showAge ? ['صارلها'] : []), 'المبلغ'], NAME = 2, LAST = heads.length - 1, L = X + (tick ? 104 : 0);
+    const body = list.map((r, k) => [k + 1, short(r.date), label(r), ...(many ? [person(r) || '—'] : []), r.no ? way(r.route) : r.route, r.no || '—', ...(showAge ? [(r.date ? age(r.date) : 0) + ' يوم'] : []), n(r.total)]);
+    sheet(); let Z = 23, wide;
+    do { Z--; const m = (t, w) => { F(Z, w); return g.measureText(String(t)).width; }; wide = heads.map((h, i) => Math.ceil(body.reduce((a, v) => Math.max(a, m(v[i], i === LAST || i === NAME ? 700 : 400)), m(h, 700))) + 22); } while (Z > 17 && wide.reduce((a, b) => a + b, 0) > R - L);
+    wide[NAME] += R - L - wide.reduce((a, b) => a + b, 0);
+    const cells = (v, paint) => { let x = R; v.forEach((t, i) => { paint(i); let s = String(t); while (i === NAME && s.length > 3 && g.measureText(s).width > wide[i] - 16) s = s.slice(0, -2) + '…'; i === LAST ? put(s, L, 'left', g.ink) : put(s, x, 'right', g.ink); x -= wide[i]; }); };
+    const headRow = () => { cells(heads, () => { F(Z - 2, 700); g.ink = SOFT; }); if (tick) { F(Z - 2, 700); g.textAlign = 'center'; g.direction = 'rtl'; g.fillStyle = SOFT; g.fillText('وصلت', X + 36, y); } y += 28; rule(2.5, INK); y += 28; };
+    y = 236; F(26); put('كشف حساب ' + who, R, 'right', SOFT); put(span, X, 'left', SOFT); y = 304; F(54, 700); put(title, R, 'right', color); F(46, 700); put(total, X, 'left', color); y = 356; F(22); put(list.length === 1 ? 'سطر واحد' : count(list.length, 'سطر واحد', 'سطرين', 'سطور', 'سطر'), R, 'right', SOFT); put('دينار عراقي', X, 'left', SOFT); y = 424; headRow();
+    list.forEach((r, k) => {
+      if (y + ROW / 2 + (k === list.length - 1 ? 76 : 0) > END) { sheet(); y = 236; F(26, 700); put(title, R, 'right', color); F(24); put('كشف حساب ' + who, X, 'left', SOFT); y = 300; headRow(); }
+      const old = !r.paid && r.date && age(r.date) >= LATE; cells(body[k], i => { F(Z, i === LAST || i === NAME ? 700 : 400); g.ink = i === 0 ? '#8a8a8a' : old && (i === 1 || (showAge && i === LAST - 1)) ? RED : INK; }); if (tick) { g.beginPath(); g.roundRect(X + 21, y - 16, 30, 30, 5); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); } rule(1, 'rgba(0,0,0,.13)', y + ROW / 2 - 1); y += ROW;
+    });
+    y += 22; rule(2.5, color, y - 34); F(28, 700); put('مجموع ' + title, R, 'right', color); put(total, X, 'left', color); y += 56;
+  }
+  if (closing) {
+    const due = owes(rows), by = many ? [...names, ''].map(p => [p || 'بدون اسم', sum(due.filter(r => (person(r) || '') === p), 'total')]).filter(x => x[1]) : [], sums = [['المجموع الكلي', sum(rows, 'total'), INK], ['الواصل', sum(rows.filter(r => r.paid), 'total'), INK], ['المتبقي', sum(due, 'total'), RED]];
+    const rowsOf = Math.ceil(by.length / 4), tall = by.length ? 60 + rowsOf * 76 : 0;
+    if (y + 140 + tall > END - 62) { sheet(); y = 250; }
+    if (by.length) { F(24, 700); put('المتبقي حسب الشخص', R); y += 44; const w = (R - X) / Math.min(4, Math.max(3, by.length)), at = y; by.forEach(([p, v], i) => { const x = R - (i % 4) * w; y = at + Math.floor(i / 4) * 76; F(21); put(p, x, 'right', SOFT); y += 34; F(25, 700); put(n(v), x); }); y = at + rowsOf * 76 + 16; rule(1, 'rgba(0,0,0,.2)', y - 30); }
+    const w = (R - X) / 3; sums.forEach(([t, v, ink], i) => { const x = R - i * w - (i ? 28 : 0), k = y; if (i) { g.fillStyle = '#111'; g.fillRect(R - i * w, y - 16, 1.5, 84); } F(22); put(t, x, 'right', SOFT); y += 46; if (closing === 'hand' && i) { g.fillStyle = '#777'; g.fillRect(x - w + 56, y + 16, w - 56, 1.5); } else { F(36, 700); put(n(v), x, 'right', ink); } y = k; });
+    y = END - 62; [['المستلم', R], ['البرسيم للطيران', X + 380]].forEach(([t, x]) => { g.fillStyle = INK; g.fillRect(x - 380, y, 380, 1.5); y += 30; F(22); put(t, x, 'right', SOFT); y -= 30; });
+  }
+  pages.forEach((p, i) => { g = p.getContext('2d'); y = 1668; F(21); put('تاريخ الكشف ' + day(S.today), R, 'right', SOFT); put(`صفحة ${i + 1} من ${pages.length}`, X, 'left', SOFT); });
+  const jpg = []; for (const p of pages) jpg.push(await new Promise(ok => p.toBlob(async b => ok(new Uint8Array(await b.arrayBuffer())), 'image/jpeg', .9)));
+  return wrapPdf(jpg, W * Q, H * Q);
+};
+const byDate = (a, b) => a.date.localeCompare(b.date) || a.row - b.row;
+const sheetPdf = (title, who, rows, showAge) => paperPdf(who, rows, [{ title, list: rows, color: showAge ? '#c8102e' : '#111', showAge }]);
+/** The statement for a client: a sheet for what was paid, then a sheet for what is left. When nothing is paid yet, every row has a box to tick by hand. */
+const statementPdf = (who, rows) => {
+  const paid = rows.filter(r => r.paid).sort(byDate), due = owes(rows).sort(byDate), tick = !paid.length;
+  return paperPdf(who, rows, [{ title: 'الواصل', list: paid, color: '#111' }, { title: 'المتبقي', list: due, color: '#c8102e', tick }].filter(s => s.list.length), tick ? 'hand' : 'sums');
+};
 const saveFile = async (name, blob) => {
   const d = window.claude?.use ? await window.claude.use('downloads') : null; if (d) return d.save({ filename: name, data: blob });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 const pdf = async (kind, of) => {
-  const who = of || subName(), base = of ? S.rows.filter(r => r.tab === of) : mine(), rows = (kind === 'paid' ? base.filter(r => r.paid) : kind === 'late' ? base.filter(late) : owes(base)).sort((a, b) => a.date.localeCompare(b.date)); if (!rows.length) return;
+  const who = of || subName(), base = of ? S.rows.filter(r => r.tab === of) : mine();
+  if (kind === 'all') { if (!base.length) return; toast('جاري تجهيز الكشف...'); try { await saveFile(`كشف حساب ${who} - ${S.today}.pdf`.replace(/[()]/g, ''), await statementPdf(who, base)); toast('كشف الحساب جاهز'); } catch (e) { console.warn(e); toast('ما انحفظ الملف، جرب مرة ثانية.'); } return; }
+  const rows = (kind === 'paid' ? base.filter(r => r.paid) : kind === 'late' ? base.filter(late) : owes(base)).sort((a, b) => a.date.localeCompare(b.date)); if (!rows.length) return;
   const title = { paid: 'التذاكر المدفوعة', due: 'التذاكر غير المدفوعة', late: 'تذاكر عبرت أسبوعين وما مدفوعة' }[kind]; toast('جاري تجهيز الـPDF...');
   try { await saveFile(`${who} - ${title} - ${S.today}.pdf`.replace(/[()]/g, ''), await sheetPdf(title, who, rows, kind !== 'paid')); toast('الـPDF جاهز: ' + tickets(rows.length)); } catch (e) { console.warn(e); toast('ما انحفظ الملف، جرب مرة ثانية.'); }
 };
@@ -659,9 +725,22 @@ const copyLate = async t => {
   const R = S.rows.filter(r => r.tab === t && late(r)).sort((a, b) => a.date.localeCompare(b.date)), text = `السلام عليكم ${t}\nهاي التذاكر صارلها أكثر من أسبوعين وما مسددة:\n\n` + R.map(r => `- ${bare(r)}، ${r.date}، ${n(r.total)}`).join('\n') + `\n\nالمجموع: ${n(sum(R, 'total'))} دينار`;
   try { await navigator.clipboard.writeText(text); toast('انسخت الرسالة، الصقها ودزها'); } catch (e) { ask('الرسالة', `<textarea readonly rows="9">${esc(text)}</textarea>`, ''); }
 };
-/** Flap tiles rattle through the digits and stop from left to right. */
-const rattle = box => { if (!calm) box.querySelectorAll('.flaps i').forEach((el, i) => { const to = el.textContent; let k = 5 + i * 2 + Math.floor(Math.random() * 3); const go = () => { if (!el.isConnected) return; el.textContent = k ? Math.floor(Math.random() * 10) : to; el.animate([{ transform: 'perspective(260px) rotateX(-88deg)', filter: 'brightness(.4)' }, { transform: 'none', filter: 'none' }], { duration: k ? 58 : 190, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (k--) setTimeout(go, 58); }; el.textContent = Math.floor(Math.random() * 10); go(); }); };
-
+/** A split-flap board: each tile falls through a few digits from the number it had, and the tiles stop from left to right. */
+let board = '';
+const rattle = box => {
+  const T = [...box.querySelectorAll('.flaps i')]; if (!T.length) return; const now = T.map(e => e.dataset.d).join(''), was = board.padStart(now.length, '0').slice(-now.length); board = now; if (calm) return;
+  T.forEach((el, i) => {
+    const to = +el.dataset.d; let at = +was[i], left = (to - at + 10) % 10; if (was === now) { at = (to + 7) % 10; left = 3; } if (left > 6) { at = (to + 4) % 10; left = 6; } if (!left) return;
+    const [up, lo] = el.children, set = (e, v) => { e.textContent = v; }; set(up, at); set(lo, at);
+    const step = () => {
+      if (!el.isConnected) return; const next = (at + 1) % 10, d = left > 1 ? 62 : 120, a = up.cloneNode(true), b = lo.cloneNode(true); a.classList.add('mv'); b.classList.add('mv'); set(up, next); set(b, next); b.style.transform = 'rotateX(90deg)'; el.append(a, b);
+      a.animate([{ transform: 'none', filter: 'none' }, { transform: 'rotateX(-90deg)', filter: 'brightness(.45)' }], { duration: d, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+        a.remove(); b.animate([{ transform: 'rotateX(90deg)', filter: 'brightness(1.5)' }, { transform: 'none', filter: 'none' }], { duration: d, easing: left > 1 ? 'linear' : 'cubic-bezier(.3,1.5,.6,1)', fill: 'forwards' }).onfinish = () => { set(lo, next); b.remove(); at = next; if (--left) step(); };
+      };
+    };
+    setTimeout(step, i * 45);
+  });
+};
 // ---------- reading PDFs ----------
 const script = u => new Promise((r, j) => { const s = document.createElement('script'); s.src = u; s.onload = r; s.onerror = () => j(Error('ما گدرت أحمّل قارئ الـ PDF. تأكد من الإنترنت.')); document.head.append(s); });
 let libs;
@@ -738,7 +817,7 @@ const act = {
     ask(own ? 'لمن هاي التذكرة؟' : 'ملاحظة', own ? whoField(was) : field('note', 'تنكتب بجانب اسم المسافر', was, `maxlength="200" ${was ? '' : 'required'} placeholder="مثلاً: يدفع يوم الخميس"`), 'احفظ', v => { send('setNote', [refs, v.note], () => toast(v.note.trim() ? 'انحفظت الملاحظة' : 'انشالت الملاحظة')); });
   },
   allpaid() { const R = owes(mine()); ask('دفعوا كلهم؟', `<p>${tickets(R.length)} مجموعها ${n(sum(R, 'total'))} راح تصير مدفوعة.</p>`, 'إي، دفعوا', () => { const refs = R.map(ref); R.forEach(r => r.paid = true); draw(); send('setPaidMany', [refs, true], () => toast('انسجلت كلها مدفوعة', () => send('setPaidMany', [refs, false]))); }); },
-  mix() { Orbit.mix(); }, lay() { Orbit.lay(); }, shelf() { Orbit.shelf(); }, paybook() { Orbit.payBook(); }, morebook() { open = row(peek); openRow(open); }, shutbook() { Orbit.shut(); }, nextbook() { Orbit.next(1); }, prevbook() { Orbit.next(-1); },
+  mix() { Orbit.mix(); }, sky() { Film.mode(); }, lay() { Orbit.lay(); }, shelf() { Orbit.shelf(); }, paybook() { Orbit.payBook(); }, morebook() { open = row(peek); openRow(open); }, shutbook() { Orbit.shut(); }, nextbook() { Orbit.next(1); }, prevbook() { Orbit.next(-1); },
   rowpay() { const r = open; $('#dlg').close(); pay(r); },
   amount() { const C = savable().filter(c => c.tab === tab), pre = C.find(c => c.id === sub) || C[0]; ask('إضافة على ' + esc(tab), (C.length > 1 ? `<label class="fl">لمن<select name="cid" id="d-cid">${C.map(c => `<option value="${esc(c.id)}" ${c === pre ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : '') + `<label class="fl">النوع<select name="kind" id="d-kind">${KINDS.map(k => `<option>${k}</option>`).join('')}</select></label>` + field('name', 'الاسم أو السبب', '', 'required') + field('amt', 'المبلغ بالدينار', '', 'inputmode="numeric" required') + '<p class="small mute">بدون عمولة إلك أو للشريك.</p>', 'أضف', v => { const a = amt(v.amt); if (!a) return false; const c = v.cid || pre.id; send('addAmount', [c, v.kind, v.name, a], () => toast('انضافت على ' + cname(c))); }); },
   settings() {

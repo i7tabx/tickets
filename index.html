@@ -6,16 +6,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#05080d">
-<title>حسابات التذاكر</title>
+<meta name="theme-color" content="#0a0a0a">
+<title>البرسيم للطيران</title>
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=ba6d5f72f0">
+<link rel="stylesheet" href="style.css?v=0e66022e66">
 </head>
 <body class="shut" data-view="home">
-<div id="film" aria-hidden="true"><div class="cam"><div class="reel"><video data-file="film.mp4" muted loop playsinline preload="auto"></video><canvas></canvas></div></div><div class="shade"></div><div class="dim"></div></div>
+<div id="film" aria-hidden="true"><div class="cam"><div class="shot"><picture class="day"><source media="(max-width:767px)" srcset="sky-day-m.webp"><img src="sky-day.webp" alt="" fetchpriority="high"></picture><div class="night"><picture><source media="(max-width:767px)" srcset="sky-night-m.webp"><img src="sky-night.webp" alt=""></picture><i class="lamp l1a"></i><i class="lamp w l2a"></i><i class="lamp l3a"></i></div></div></div><div class="shade"></div><div class="dim"></div></div>
 <div id="sky">
 <div id="orbit" hidden></div>
-<header><div class="w"><b>حسابات التذاكر</b><nav id="nav" aria-label="الأقسام"></nav><span id="info" role="status">جاري فتح الحسابات...</span><button data-a="refresh" id="refresh" aria-label="حدّث"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15"/></svg></button></div></header>
+<header><div class="w"><b class="brand"><i class="logo"></i><span>البرسيم للطيران<small dir="ltr">AL-BARSEEM AVIATION</small></span></b><nav id="nav" aria-label="الأقسام"></nav><span id="info" role="status">جاري فتح الحسابات...</span><button data-a="sky" id="skybtn"></button><button data-a="refresh" id="refresh" aria-label="حدّث"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15"/></svg></button></div></header>
 <div id="desk" hidden><div class="bar1"><span id="total">اسحب التذكرة وارميها، أو دوس عليها حتى تفتحها</span><div class="seek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><input id="find" type="search" autocomplete="off" aria-label="بحث" placeholder="ابحث عن تذكرة"><kbd>/</kbd><div id="hits" hidden></div></div><div class="paidbox"><button id="paidpill" data-a="shelf">دفعوا <b>0</b></button><div id="shelf" hidden></div></div></div>
 <button class="down" data-a="down" aria-label="ملخص الحساب"><span>ملخص الحساب</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 <div id="peek" hidden><button class="x" data-a="shutbook" aria-label="سد التذكرة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="in"></div><div class="flips"><button data-a="prevbook" aria-label="اللي قبلها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button data-a="nextbook" aria-label="اللي بعدها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div></div></div>
@@ -24,6 +24,6 @@
 <main id="app"></main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur id="bleed" stdDeviation=".5"/><feComponentTransfer result="s"><feFuncA id="edge" type="linear" slope="5" intercept="-1.400"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.300" result="g"/><feComposite in="s" in2="g" operator="in"/></filter></svg>
 <div id="door" hidden></div><div id="tip" hidden></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="app.js?v=3f465a9417"></script>
+<script src="app.js?v=5c852b4ff0"></script>
 </body>
 </html>
