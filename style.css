@@ -141,7 +141,7 @@ body[data-view=inbox] #film .cam{transform:translate(-8%,-51%) scale(1.02)}body[
 #sky:not(.home) header{background:#05080dc9}.panel{background:#0a1018e6}#hero h1,.lede{text-shadow:0 1px 14px #02060b,0 0 3px #02060bcc!important}
 
 /* the door */
-body.shut :is(#sky,#app,#toast){display:none}#door{min-height:100dvh;display:grid;align-items:center;padding:24px max(20px,6vw)}#door[hidden]{display:none}
+body.shut{padding-bottom:0!important}body.shut :is(#sky,#app,#toast){display:none}#door{min-height:100dvh;display:grid;align-items:center;padding:24px max(20px,6vw)}#door[hidden]{display:none}
 .gate{width:min(100%,400px);display:grid;gap:14px;margin-inline:auto;background:#0a1018e6;border:1px solid var(--line);border-radius:22px;padding:30px 28px 24px;box-shadow:0 30px 80px #000a}
 .gate h1{font-size:34px}.gate>p{color:var(--soft)}.gate form{display:grid;gap:8px}.gate form .fl{margin-top:4px}.gate .go{min-height:54px;font-size:18px;margin-top:10px}.gate .txt{justify-self:start;padding-inline:0}
 .eye{position:relative}.eye input{padding-inline-end:16px;padding-right:86px}.eye button{position:absolute;right:4px;top:2px;min-height:44px;border:0;background:none;color:var(--link);font-size:14px;padding:0 12px}
